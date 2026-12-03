@@ -1,0 +1,87 @@
+{
+  "sketchfab": {
+    "note": "Только некоммерческие лицензии. ND исключены: конвейер игры упрощает сетки и пересобирает текстуры, а ND запрещает производные. NC-SA разрешены, но производная модель должна оставаться под NC-SA.",
+    "allowed_licenses": [
+      "cc-by-nc",
+      "cc-by-nc-sa"
+    ],
+    "exclude_licenses": [
+      "cc-by-nc-nd",
+      "by-nc-nd",
+      "cc-by-nd"
+    ],
+    "queries": [
+      "low poly tree",
+      "city street props",
+      "bench",
+      "street lamp",
+      "potted plant",
+      "shop interior"
+    ],
+    "per_query": 5
+  },
+  "polyhaven": {
+    "license": "CC0 1.0",
+    "license_url": "https://polyhaven.com/license",
+    "note": "CC0 можно использовать в игре без ограничений; авторство желательно сохранить в LICENSES.md.",
+    "hdris": [
+      {
+        "asset": "kloofendal_48d_partly_cloudy_puresky",
+        "use": "дневное небо, уже используется игрой в sky_pano.jpg"
+      },
+      {
+        "asset": "kloppenheim_06_puresky",
+        "use": "ясное дневное небо без лишних объектов"
+      },
+      {
+        "asset": "dikhololo_night",
+        "use": "ночные отражения"
+      },
+      {
+        "asset": "venice_sunset",
+        "use": "тёплый закат"
+      }
+    ],
+    "textures": [
+      {
+        "asset": "asphalt_02",
+        "use": "дорожное покрытие"
+      },
+      {
+        "asset": "concrete_pavement",
+        "use": "тротуарная плитка"
+      },
+      {
+        "asset": "red_brick_03",
+        "use": "кирпичные фасады"
+      },
+      {
+        "asset": "yellow_brick",
+        "use": "светлые кирпичные фасады"
+      },
+      {
+        "asset": "ceramic_roof_01",
+        "use": "кровля"
+      },
+      {
+        "asset": "corrugated_iron",
+        "use": "гофрированный металл"
+      },
+      {
+        "asset": "bark_brown_02",
+        "use": "кора деревьев"
+      },
+      {
+        "asset": "leafy_grass",
+        "use": "трава и газон"
+      }
+    ],
+    "texture_maps": [
+      "Diffuse",
+      "nor_gl",
+      "Displacement"
+    ],
+    "resolution": "1k",
+    "format": "jpg"
+  }
+}

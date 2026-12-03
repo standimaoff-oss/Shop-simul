@@ -1,0 +1,4 @@
+# временные сборки и скачанные исходники (в Git не нужны)
+ShopSim/incoming/
+ShopSim/tools/__pycache__/
+*.tmp
