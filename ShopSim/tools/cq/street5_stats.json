@@ -463,7 +463,7 @@
   1400.0
  ],
  "new_buildings": 628,
- "new_buildings_tris": 682183,
+ "new_buildings_tris": 2084415,
  "river_m2": 6273935,
  "land_tris": 979,
  "slope_tris": 688,
@@ -1186,7 +1186,7 @@
    }
   ],
   "buildings": 182,
-  "tris": 160840
+  "tris": 1563072
  },
  "traffic": {
   "roads": 488,

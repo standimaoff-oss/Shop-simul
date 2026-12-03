@@ -102,6 +102,46 @@ def ring_punched(m, poly, y0, y1, wall="clad", glass="glass_b", bay=3.4, fh=3.3,
         if pier:
             for i in range(nb + 1): m.fin(pier, a + t * (i * bw), t, n, 0.45, y0, y1, 0.0, 0.22)
     m.corner_posts(wall if not pier else pier, poly, y0, y1, 0.5)
+def ring_balconies(m, poly, y0, y1, face, bay=6.5, fh=3.3, depth=1.15):
+    """Балконы жилых домов: плита, ограждение и стойки на фасаде со стороны улицы."""
+    for (a, b, n, t, L) in edges(poly):
+        if L < 8.0 or float(np.dot(n, face)) < 0.15:
+            continue
+        nb = max(1, int(L / bay)); bw = L / nb
+        nf = max(1, int(round((y1 - y0) / fh))); fhh = (y1 - y0) / nf
+        for j in range(nf):
+            yb = y0 + j * fhh
+            if yb < 5.5:
+                continue
+            for i in range(nb):
+                x0 = i * bw + 0.55; x1 = (i + 1) * bw - 0.55
+                if x1 - x0 < 1.35:
+                    continue
+                p0 = a + t * x0; p1 = a + t * x1
+                m.ebox("white", p0, p1, yb, yb + 0.16, 0.0, depth, n, ends=True)
+                m.ebox("steel", p0, p1, yb + 0.90, yb + 1.02, depth - 0.07, depth, n)
+                for xx in (x0 + 0.12, (x0 + x1) * 0.5, x1 - 0.12):
+                    m.box("steel", a + t * xx + n * (depth - 0.04), t, n, 0.06, 0.08, yb + 0.16, yb + 0.92)
+                for pp in (p0, p1):
+                    m.box("steel", pp + n * (depth * 0.5), n, -t, depth, 0.06, yb + 0.88, yb + 1.0)
+
+def facade_ac(m, poly, y0, y1, face, seed=0):
+    """Наружные блоки кондиционеров на глухом фасаде — обычная деталь Чунцина."""
+    for ei, (a, b, n, t, L) in enumerate(edges(poly)):
+        if L < 10.0 or float(np.dot(n, face)) > -0.1:
+            continue
+        nb = max(1, int(L / 5.5)); bw = L / nb
+        nf = max(1, int(round((y1 - y0) / 3.3))); fhh = (y1 - y0) / nf
+        for j in range(nf):
+            yb = y0 + j * fhh
+            for i in range(nb):
+                if (i * 3 + j + ei + seed) % 4:
+                    continue
+                p0 = a + t * (i * bw + bw * 0.55)
+                p1 = p0 + t * min(0.9, bw * 0.35)
+                m.ebox("cream", p0, p1, yb + 0.35, yb + 0.98, 0.0, 0.46, n, ends=True)
+                m.ebox("dark", p0 + t * 0.12, p1 - t * 0.12, yb + 0.47, yb + 0.86, 0.46, 0.49, n)
+
 def ring_clad(m, poly, y0, y1, wall="clad", frame="white", bay=4.2, fin_d=0.30, strip="glass_c", strips=True, fh=4.6):
     """Глухая облицовка торгового центра: лопатки, горизонтальные тяги, вертикальные стеклянные вставки в нишах."""
     H = y1 - y0; nf = max(1, int(round(H / fh))); fhh = H / nf
@@ -208,6 +248,19 @@ def build(wid, poly, cfg, to_origin):
         if cfg.get("canopy_gold"):                                        # выступающий подсвеченный карниз (жёлтая кромка крыши со снимка)
             for (a, b, n, t, L) in E:
                 if float(np.dot(n, face)) > -0.2: m.ebox("gold", a, b, h + 1.3, h + 1.9, -0.5, 3.2, n); m.wall("amber", a, b, h + 1.36, h + 1.84, n, 3.22)
+        return m
+    if kind == "res":
+        # Жилой дом: магазины внизу, квартиры с окнами и балконами выше.
+        ring_shop(m, poly, 0.0, 5.6, seed=seed, sign_main=cfg.get("sign"), face=face)
+        ring_punched(m, poly, 5.88, h, wall=cfg.get("wall", "clad"), glass=cfg.get("glass", "glass_b"),
+                     bay=3.4, fh=3.3, win_w=1.9, win_h=1.8, sill=0.85,
+                     pier=cfg.get("pier"), band="white")
+        m.roof("roof", poly, h); parapet(m, poly, h, 1.2, "white")
+        roof_gear(m, inset(poly, 2.5), h, seed, 3 if h < 35 else 5)
+        if h >= 12.0:
+            ring_balconies(m, poly, 5.88, h, face, bay=6.5, fh=3.3,
+                           depth=1.0 if h < 35 else 1.25)
+            facade_ac(m, poly, 5.88, h, face, seed)
         return m
     pod = cfg.get("pod", 0.0); ts = cfg.get("ts", 1.0)
     tp = poly if ts >= 0.999 else scale_poly(poly, ts, cfg.get("tc"))

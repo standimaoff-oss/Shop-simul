@@ -219,6 +219,14 @@ def build(models_dir, mats, placed, lines, walls, new_b, new_stats, seed=587, id
             tags["name"] = name
         cfg = cq_blocks.auto_cfg(wid, tags, area, 0.0)
         cfg["far"] = False                 # весь новый район виден вблизи: полный фасад
+        if src == "достройка острова" and cfg["kind"] == "mall":
+            # Шаг 5.90: это жилые кварталы, а не торговые центры: квартиры
+            # с окнами, балконы и наружные блоки кондиционеров.
+            k = abs(int(wid))
+            cfg["kind"] = "res"
+            cfg["wall"] = ["clad", "panel", "clad"][k % 3]
+            cfg["glass"] = ["glass_a", "glass_b", "glass_c", "glass_d"][(k // 3) % 4]
+            cfg["pier"] = "white" if (k // 5) % 3 == 0 else None
         poly = cq_common.simplify(cq_common.orient(list(pg.exterior.coords)[:-1]), 1.2, 8.0)
         cc = cq_common.centroid(poly)
         is_yard = face is None

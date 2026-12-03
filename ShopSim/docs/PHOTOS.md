@@ -1,126 +1,119 @@
-# ShopSim — фото и план города
+# ShopSim — фотографии из игры и план Чунцина
 
 Прямая ссылка на эту страницу: https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/PHOTOS.md
 
-Скачать Windows-релиз: https://github.com/standimaoff-oss/Shop-simul/raw/refs/heads/arena/4ba434fe-shop-simul/ShopSim-win64-0.5.86.zip
+Скачать Windows-релиз: https://github.com/standimaoff-oss/Shop-simul/raw/refs/heads/arena/4ba434fe-shop-simul/ShopSim-win64-0.5.87.zip
 
-## План шага 5.89: пустоши острова достроены
+## Шаг 5.91: настоящие кадры из игры
 
-![План Чунцина, шаг 5.89](chongqing_plan.png)
+Ниже — **7 фотографий, отрисованных самой игрой ShopSim** на карте шага 5.91.
+Это не планы, не коллажи и не диагностические проекции. Кадры сняты нативной
+Linux-сборкой через llvmpipe (программный OpenGL) на Xvfb, 1600×900, `--nomsaa`.
 
-[Открыть оригинал плана на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_plan.png)
+В жилых домах достроенных кварталов теперь квартиры с окнами и балконами,
+магазины на первых этажах и наружные блоки кондиционеров. Размытой зоны на
+плане нет — остров застроен целиком.
 
-## Новые кварталы в бывших пустошах
+![Контактный лист: 7 кадров из игры](photos/cq591/contact_sheet.jpg)
 
-Охрой на плане и фрагменте отмечены 182 дома, которыми достроены 56 больших
-пустошей между существующими кварталами. Маленькие дворы, набережные,
-площади Цзефанбэй и Чаотяньмэнь, Хунъядун, монастырь Лоханьсы и подиум
-Raffles City оставлены открытыми.
+[Открыть контактный лист на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/contact_sheet.jpg)
 
-![Достроенные кварталы](chongqing_infill.png)
+### 1. Центр острова, вид на восток
 
-[Открыть оригинал: новые кварталы](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_infill.png)
+![Центр острова](photos/cq591/cq591_01_central.jpg)
 
-## Барьер и южная часть
+[Открыть фотографию на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/cq591_01_central.jpg)
+
+Камера: (0, 0), цель: (200, 1). 2 030 563 треугольника, 11.5 мс/кадр.
+
+### 2. Северный жилой квартал
+
+![Северный квартал](photos/cq591/cq591_02_north.jpg)
+
+[Открыть фотографию на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/cq591_02_north.jpg)
+
+Камера: (200, −400), цель: (300, −300). 2 504 466 треугольников, 16.9 мс/кадр.
+
+### 3. Западный барьер, вид на восток
+
+![Западный барьер](photos/cq591/cq591_03_barrier.jpg)
+
+[Открыть фотографию на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/cq591_03_barrier.jpg)
+
+Камера: (−400, 0), цель: (−200, 0). 2 963 341 треугольник, 62.2 мс/кадр.
+
+### 4. Вид сверху на центральную часть
+
+![Вид сверху](photos/cq591/cq591_04_aerial.jpg)
+
+[Открыть фотографию на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/cq591_04_aerial.jpg)
+
+Камера: (200, 500), цель: (200, 0). 2 639 688 треугольников, 270 мс/кадр.
+
+### 5. Вид издалека на остров
+
+![Вид издалека](photos/cq591/cq591_05_far.jpg)
+
+[Открыть фотографию на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/cq591_05_far.jpg)
+
+Камера: (−200, 600), цель: (200, −200). 2 651 841 треугольник, 99.5 мс/кадр.
+
+### 6. Мост и северная набережная
+
+![Мост](photos/cq591/cq591_06_bridge.jpg)
+
+[Открыть фотографию на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/cq591_06_bridge.jpg)
+
+Камера: (500, 300), цель: (400, −300). 1 651 303 треугольника, 378 мс/кадр.
+
+### 7. Хунъядун и набережная
+
+![Хунъядун](photos/cq591/cq591_07_hongya.jpg)
+
+[Открыть фотографию на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq591/cq591_07_hongya.jpg)
+
+Камера: (100, −600), цель: (200, −500). 2 174 223 треугольника, 43.8 мс/кадр.
+
+---
+
+## Планы и схемы
+
+### План острова Чунцин
+
+![План острова](chongqing_plan.png)
+
+[Открыть план на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_plan.png)
+
+### Достройка (infill) — новые кварталы
+
+![Достройка](chongqing_infill.png)
+
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_infill.png)
+
+### Западный барьер
 
 ![Барьер](chongqing_barrier.png)
 
-[Открыть оригинал: барьер](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_barrier.png)
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_barrier.png)
 
-![Южная часть](chongqing_south.png)
+### Южная часть
 
-[Открыть оригинал: южная часть](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_south.png)
+![Юг](chongqing_south.png)
 
-План и фрагменты построены по данным карты шага 5.89. Это не новые игровые кадры; старые снимки западных районов оставлены только как история и помечены «до удаления».
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_south.png)
 
-## Все изображения
+---
 
-### Чунцин — контактный лист моделей
+## Технические подробности
 
-![Чунцин — контактный лист моделей](cq/street1/renders/qa_contact_sheet.jpg)
+- Рендеринг: llvmpipe (LLVM 15.0.6, 256 бит), программный OpenGL
+- Xvfb :97, экран 1280×720×24
+- 888 зданий, 704 дорог, 12 844 объекта, 4 317 913 треугольников
+- Windows-релиз не тестировался в этой среде (нет Wine/GPU)
+- FPS на Intel HD 620 не измерялся (требуется реальное оборудование)
 
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/cq/street1/renders/qa_contact_sheet.jpg)
+## Прямые ссылки
 
-### Чунцин — здания-модели
-
-![Чунцин — здания-модели](cq/street1/renders/hero_3q.jpg)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/cq/street1/renders/hero_3q.jpg)
-
-### Чунцин — проверка рельефа
-
-![Чунцин — проверка рельефа](cq/street1/renders/clay_relief_check.jpg)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/cq/street1/renders/clay_relief_check.jpg)
-
-### Чунцин, запад — старый игровой кадр шага 5.85 (до удаления)
-
-![Чунцин, запад — старый игровой кадр шага 5.85 (до удаления)](screenshots/5_85_west.jpg)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/screenshots/5_85_west.jpg)
-
-### Чунцин, запад — старый игровой кадр шага 5.84 (до удаления)
-
-![Чунцин, запад — старый игровой кадр шага 5.84 (до удаления)](screenshots/5_84_west.jpg)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/screenshots/5_84_west.jpg)
-
-### Технический гайд: края
-
-![Технический гайд: края](cq/street1/guides/edge_guide.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/cq/street1/guides/edge_guide.png)
-
-### Технический гайд: UV-развёртка
-
-![Технический гайд: UV-развёртка](cq/street1/guides/uv_layout.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/cq/street1/guides/uv_layout.png)
-
-### Технический гайд: UV-маска
-
-![Технический гайд: UV-маска](cq/street1/guides/uv_mask.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/cq/street1/guides/uv_mask.png)
-
-### Берлин после 1 — Рейхстаг
-
-![Берлин после 1 — Рейхстаг](berlin/photos/berlin_after_1_reichstag.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/berlin/photos/berlin_after_1_reichstag.png)
-
-### Берлин после 2 — Шпрее
-
-![Берлин после 2 — Шпрее](berlin/photos/berlin_after_2_spree.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/berlin/photos/berlin_after_2_spree.png)
-
-### Берлин после 3 — площадь крупно
-
-![Берлин после 3 — площадь крупно](berlin/photos/berlin_after_3_forecourt_close.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/berlin/photos/berlin_after_3_forecourt_close.png)
-
-### Берлин до 1 — Рейхстаг
-
-![Берлин до 1 — Рейхстаг](berlin/photos/berlin_before_1_reichstag.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/berlin/photos/berlin_before_1_reichstag.png)
-
-### Берлин до 2 — Шпрее
-
-![Берлин до 2 — Шпрее](berlin/photos/berlin_before_2_spree.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/berlin/photos/berlin_before_2_spree.png)
-
-### Берлин — сравнение, верх/низ
-
-![Берлин — сравнение, верх/низ](berlin/photos/berlin_compare_1_crop_before_top_after_bottom.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/berlin/photos/berlin_compare_1_crop_before_top_after_bottom.png)
-
-### Берлин — сравнение запада, верх/низ
-
-![Берлин — сравнение запада, верх/низ](berlin/photos/berlin_compare_1_west_before_top_after_bottom.png)
-
-[Открыть оригинал](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/berlin/photos/berlin_compare_1_west_before_top_after_bottom.png)
+- [Windows-релиз (ZIP)](https://github.com/standimaoff-oss/Shop-simul/raw/refs/heads/arena/4ba434fe-shop-simul/ShopSim-win64-0.5.87.zip)
+- [SHA-256](https://github.com/standimaoff-oss/Shop-simul/raw/refs/heads/arena/4ba434fe-shop-simul/ShopSim-win64-0.5.87.zip.sha256)
+- [QA-отчёт](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/cq/street21/QA_REPORT.md)
