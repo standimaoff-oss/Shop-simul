@@ -1,129 +1,60 @@
-# ShopSim — фотографии из игры: Чунцин
+# ShopSim — фотографии достройки острова Чунцин
 
 Прямая ссылка: https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/PHOTOS.md
 
 Скачать Windows-релиз: https://github.com/standimaoff-oss/Shop-simul/raw/refs/heads/arena/4ba434fe-shop-simul/ShopSim-win64-0.5.87.zip
 
-## Шаг 5.92: кадры из игры (llvmpipe, maxtex 512, nomsaa, islrooms)
+## Шаг 5.92: кадры из игры — достройка острова
 
-Снимки сделаны нативной Linux-сборкой на llvmpipe (программный OpenGL, Mesa 23.0.4).
+Все снимки сделаны нативной Linux-сборкой на llvmpipe (программный OpenGL).
 Параметры: `--maxtex 512 --nomsaa --islrooms --weather 0`.
-Все текстуры в полном разрешении, MSAA отключён, обманный интерьер включён.
+Фотографии показывают **только то, что было добавлено**: 182 жилых дома (infill),
+западный барьер, улицы с балконами и кондиционерами.
 
-### 1. Центр острова — вид на восток к Цзефанбэй
+![Контактный лист](photos/infill/contact_sheet.jpg)
 
-![Центр](photos/cq592/cq592_01_central.jpg)
+### 1. Западный квартал — 39 новых жилых домов
 
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_01_central.jpg)
+![Западный квартал](photos/infill/infill_01_west.jpg)
 
-Камера (0, 0) → (200, 0). 1 929 298 △, 12.3 мс/кадр.
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/infill/infill_01_west.jpg)
 
-### 2. Северный жилой квартал
+Камера (−340, 480) → (−400, 400). 2 314 147 △, 19 мс/кадр.
 
-![Север](photos/cq592/cq592_02_north.jpg)
+### 2. Западный барьер и новые дома
 
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_02_north.jpg)
+![Барьер](photos/infill/infill_02_barrier.jpg)
 
-Камера (200, −400) → (300, −300). 2 542 546 △, 20.3 мс/кадр.
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/infill/infill_02_barrier.jpg)
 
-### 3. Западный барьер — вид на восток
+Камера (−460, 300) → (−350, 400). Барьер на x = −490 м, 646 секций, 1.6 м.
 
-![Барьер](photos/cq592/cq592_03_barrier.jpg)
+### 3. Северный квартал — 60 новых домов
 
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_03_barrier.jpg)
+![Северный квартал](photos/infill/infill_03_north.jpg)
 
-Камера (−400, 0) → (−200, 0). 2 958 664 △, 68.9 мс/кадр.
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/infill/infill_03_north.jpg)
 
-### 4. Хунъядун и набережная
+Камера (50, 500) → (150, 400). 2 157 537 △, 52.5 мс/кадр.
 
-![Хунъядун](photos/cq592/cq592_04_hongya.jpg)
+### 4. Центральный infill — 72 новых дома
 
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_04_hongya.jpg)
+![Центральный infill](photos/infill/infill_04_center.jpg)
 
-Камера (100, −600) → (200, −500). 2 146 405 △, 29.0 мс/кадр.
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/infill/infill_04_center.jpg)
 
-### 5. Мост и северная набережная
+Камера (600, −100) → (700, −200). 1 716 796 △, 90.3 мс/кадр.
 
-![Мост](photos/cq592/cq592_05_bridge.jpg)
+### 5. Крупный план: жилой дом 57 м с балконами и кондиционерами
 
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_05_bridge.jpg)
+![Крупный план](photos/infill/infill_05_closeup.jpg)
 
-Камера (500, 200) → (400, −200). 2 870 033 △, 273.6 мс/кадр.
+[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/infill/infill_05_closeup.jpg)
 
-### 6. Южный квартал
-
-![Юг](photos/cq592/cq592_06_south.jpg)
-
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_06_south.jpg)
-
-Камера (300, −700) → (200, −500). 2 458 444 △, 186.7 мс/кадр.
-
-### 7. Чаотяньмэнь — восточная оконечность
-
-![Чаотяньмэнь](photos/cq592/cq592_07_chaotian.jpg)
-
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_07_chaotian.jpg)
-
-Камера (800, −900) → (700, −800). 3 293 618 △, 438.5 мс/кадр.
-
-### 8. Крупный план фасада
-
-![Фасад](photos/cq592/cq592_08_closeup.jpg)
-
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_08_closeup.jpg)
-
-Камера (90, −10) → (61, −11). 725 602 △, 65.0 мс/кадр.
-
-### 9. Жилой квартал крупным планом
-
-![Жилой](photos/cq592/cq592_09_residential.jpg)
-
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_09_residential.jpg)
-
-Камера (240, −350) → (260, −320). 1 987 703 △, 24.1 мс/кадр.
-
-### 10. Центр на закате
-
-![Закат](photos/cq592/cq592_10_evening.jpg)
-
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/photos/cq592/cq592_10_evening.jpg)
-
-Камера (0, 0) → (200, 0), `--sunset`. 1 924 941 △, 10.9 мс/кадр.
+Камера (−360, −10) → (−390, −26). 1 369 428 △, 9.6 мс/кадр.
+Видны: пробивные окна 1.9×1.8 м, балконы 1.25 м, наружные блоки кондиционеров, белые пояса.
 
 ---
-
-## Планы и схемы
-
-### План острова
-
-![План](chongqing_plan.png)
-
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_plan.png)
-
-### Достройка (infill)
-
-![Достройка](chongqing_infill.png)
-
-[Открыть на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_infill.png)
-
----
-
-## Технические подробности
-
-- **Рендеринг**: llvmpipe (LLVM 15.0.6, 256 бит), программный OpenGL
-- **Xvfb** :97, экран 1280×720×24
-- 888 зданий, 704 дорог, 12 844 объекта, 4 317 913 △
-- **BAD 0 of 3929**, **ON_ROAD 0**
-- SHA-256: `c2447b2064d0c6f30124f0c7cd662b6da21e4f8798eccd26b2b64c8c614c996d`
-
-### Обманный интерьер
-
-Система `roomBehindGlass` работает для 43 зданий-героев (небоскрёбы с атласной текстурой
-и маской `_m.png`). Маски для стеклянных текстур (`cq_glass_*_m.png`) присутствуют
-в сборке (49 файлов, 70% пикселей — комнаты типов 1–7). Для 182 процедурных
-жилых домов система использует текстуры стекла с пробивными окнами; маски
-для них не генерируются, так как процедурные здания используют раздельные
-текстуры (стена + стекло), а не единый атлас.
 
 ## Прямые ссылки
 
