@@ -7,11 +7,16 @@
 берётся проверенный ShopSim.exe и все assets, добавляются русский быстрый
 старт, план Чунцина и отчёт проверки. Исходники в архив не кладутся.
 
+Если карта и модели пересобраны вне эталонного архива, третьим аргументом
+можно передать каталог assets: карта, cq_floor.bin и все models будут взяты
+из него, а звук, музыка, шрифты и остальные ресурсы — из эталонного архива.
+
 Запуск:
-    python3 tools/make_release.py [ShopSim-win64.zip] [ShopSim-win64-0.5.86.zip]
+    python3 tools/make_release.py [ShopSim-win64.zip] [ShopSim-win64-0.5.86.zip] [каталог assets]
 """
 import hashlib
 import os
+import re
 import struct
 import shutil
 import sys
@@ -103,8 +108,13 @@ def check_assets(z, names):
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "ShopSim-win64.zip")
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "..", "ShopSim-win64-%s.zip" % VERSION)
+    asset_dir = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else None
     if not os.path.exists(src):
         raise SystemExit("нет эталонного архива: " + src)
+    if asset_dir:
+        assert os.path.isfile(os.path.join(asset_dir, "chongqing.txt")), "нет новой chongqing.txt"
+        assert os.path.isfile(os.path.join(asset_dir, "cq_floor.bin")), "нет нового cq_floor.bin"
+        assert os.path.isdir(os.path.join(asset_dir, "models")), "нет каталога models"
     t0 = time.time()
     checks = []
     with zipfile.ZipFile(src) as zin:
@@ -116,8 +126,9 @@ def main():
         assert VERSION.encode() in exe, "версия exe не " + VERSION
         checks.append("PE32+ x86-64, GUI, версия %s, %d байт" % (VERSION, len(exe)))
         ac = check_assets(zin, names)
-        checks.append("модели: карта %d, предметы %d, .ssm %d, ссылки на текстуры %d — все на месте" %
-                      (ac["map_models"], ac["items"], ac["ssm"], ac["model_texture_refs"]))
+        checks.append("%s: карта %d, предметы %d, .ssm %d, ссылки на текстуры %d — все на месте" %
+                      ("эталонный архив" if asset_dir else "модели",
+                       ac["map_models"], ac["items"], ac["ssm"], ac["model_texture_refs"]))
         plan = os.path.join(ROOT, "docs", "chongqing_plan.png")
         assert os.path.exists(plan), "сначала python3 tools/make_plan_image.py"
         pb = open(plan, "rb").read()
@@ -136,8 +147,8 @@ def main():
 Сохранение: save\shopsim_save.txt рядом с игрой. Новая игра: ShopSim.exe --newgame.
 
 Чунцин: F3 -> «Перемещение» -> «Чунцин (стройка)».
-Полный план острова без недостроенных зон: docs\chongqing_plan.png.
-Новые районы: docs\chongqing_west.png и docs\chongqing_south.png.
+План оставшейся части острова: docs\chongqing_plan.png.
+Западнее x = -560 м удалено; барьер в 70 м от края: docs\chongqing_barrier.png.
 
 Это ПК-версия. Телефонная сборка в этот архив не входит.
 """
@@ -150,24 +161,59 @@ def main():
             "ShopSim.exe SHA-256: " + sha(exe),
             "план SHA-256: " + sha(pb),
             "",
-            "Карта: шаг 5.87, весь полуостров 渝中; новые районы и ограничения:",
+            "Карта: шаг 5.88, западнее x = -560 м удалено; барьер x = -490 м:",
             "  docs/cq/street20/QA_REPORT.md",
             "  Базовый EXE 0.5.86 ранее проходил cqtest 5x12 и Wine cqtest/airtest.",
-            "  Новая карта 5.87 в этой Linux-песочнице без Windows/Wine не запускалась:",
+            "  Новая карта 5.88 в этой Linux-песочнице без Windows/Wine не запускалась:",
             "  проверялись формат PE, состав поставки, модели, текстуры и CRC архива.",
+            "  Карта и модели: " + (asset_dir if asset_dir else "эталонный архив"),
             "",
         ] + ["OK  " + c for c in checks]
         extra = {
             "ShopSim/ПРОЧТИ_МЕНЯ.txt": quick,
-            "ShopSim/docs/chongqing_plan.png": pb,
-            "ShopSim/docs/chongqing_west.png": open(os.path.join(ROOT, "docs", "chongqing_west.png"), "rb").read(),
-            "ShopSim/docs/chongqing_south.png": open(os.path.join(ROOT, "docs", "chongqing_south.png"), "rb").read(),
+            "ShopSim/ASSETS_IN_ZIP.txt": open(os.path.join(ROOT, "ASSETS_IN_ZIP.txt"), "rb").read(),
             "ShopSim/docs/cq/street20/QA_REPORT.md": qb,
         }
+        # Галерея должна быть самостоятельной и внутри ZIP: добавляем все фото,
+        # на которые ссылаются PHOTOS.md и photos.html.
+        docs_dir = os.path.join(ROOT, "docs")
+        for base, dirs, files in os.walk(docs_dir):
+            dirs[:] = [d for d in dirs if d != "release"]
+            for fn in files:
+                full = os.path.join(base, fn)
+                rel = os.path.relpath(full, docs_dir).replace(os.sep, "/")
+                extra["ShopSim/docs/" + rel] = open(full, "rb").read()
+        photos = extra["ShopSim/docs/PHOTOS.md"].decode("utf-8")
+        local_images = [u for u in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", photos)
+                       if not u.startswith(("http://", "https://", "data:"))]
+        missing_images = [u for u in local_images if "ShopSim/docs/" + u not in extra]
+        assert not missing_images, "нет фото для PHOTOS.md: %s" % missing_images[:5]
+        checks.append("галерея: %d локальных изображений, все включены в архив" % len(local_images))
         tmp = out + ".tmp"
         assert not (set(extra) & names), "в эталоне уже есть добавляемые файлы"
-        # копируем архив как есть: уже сжатые assets не пережимаются, байты и CRC сохраняются
-        shutil.copyfile(src, tmp)
+        if asset_dir:
+            # Меняем только карту, сетку пола и модели. Неизменённые ресурсы
+            # копируются с исходными ZipInfo и сжатием.
+            replaced = {"ShopSim/assets/chongqing.txt", "ShopSim/assets/cq_floor.bin"}
+            with zipfile.ZipFile(tmp, "w") as zout:
+                for info in zin.infolist():
+                    n = info.filename
+                    if n in replaced or n.startswith("ShopSim/assets/models/"):
+                        continue
+                    zout.writestr(info, zin.read(n))
+                for n in ("chongqing.txt", "cq_floor.bin"):
+                    zout.write(os.path.join(asset_dir, n), "ShopSim/assets/" + n,
+                               compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+                md = os.path.join(asset_dir, "models")
+                for fn in sorted(os.listdir(md)):
+                    full = os.path.join(md, fn)
+                    if os.path.isfile(full):
+                        zout.write(full, "ShopSim/assets/models/" + fn,
+                                   compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            checks.append("assets: карта, cq_floor.bin и models заменены из " + asset_dir)
+        else:
+            # копируем архив как есть: уже сжатые assets не пережимаются
+            shutil.copyfile(src, tmp)
         with zipfile.ZipFile(tmp, "a") as zout:
             for n, b in extra.items():
                 zout.writestr(n, b, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
@@ -177,8 +223,17 @@ def main():
             assert not [n for n in z.namelist() if n.startswith("__MACOSX") or n.endswith(".tmp")]
             nn = z.namelist()
             assert len(nn) == len(set(nn)), "повторы имён"
+            final_names = set(nn)
+            final_ac = check_assets(z, final_names)
+            checks.append("итоговые модели: карта %d, предметы %d, .ssm %d, ссылки на текстуры %d — все на месте" %
+                          (final_ac["map_models"], final_ac["items"], final_ac["ssm"],
+                           final_ac["model_texture_refs"]))
+            final_map = z.read("ShopSim/assets/chongqing.txt").decode("utf-8")
+            assert "PLAY -560 -1400 1750 1400" in final_map, "в архив попала не та карта"
+            assert "5.88" in qb.decode("utf-8") and "646" in qb.decode("utf-8"), "в архив попал не тот отчёт"
+            checks.append("карта 5.88: PLAY -560 -1400 1750 1400, запад удалён, барьер x = -490")
             checks.append("ZIP: CRC всех %d файлов, повторов имён нет" % len(nn))
-            checks.append("состав: assets/ + ShopSim.exe + лицензии + план + быстрый старт")
+            checks.append("состав: assets/ + ShopSim.exe + лицензии + план + галерея + быстрый старт")
         report += ["OK  " + c for c in checks[2:]]
         with zipfile.ZipFile(tmp, "a") as zout:
             zout.writestr("ShopSim/docs/release/PACKAGE_TEST.txt",
@@ -188,6 +243,7 @@ def main():
     with zipfile.ZipFile(out) as z:
         assert z.testzip() is None, "CRC итогового архива"
         assert "ShopSim/docs/release/PACKAGE_TEST.txt" in z.namelist()
+        check_assets(z, set(z.namelist()))
     with open(out + ".sha256", "w", encoding="ascii") as f:
         f.write(sha(open(out, "rb").read()) + "  " + os.path.basename(out) + "\n")
     print("\n".join("OK " + c for c in checks))

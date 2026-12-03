@@ -49,24 +49,26 @@ OSM, ASSETS, HERO_DIR = sys.argv[1], sys.argv[2], sys.argv[3]
 MODELS = os.path.join(ASSETS, "models")
 LAT0, LON0 = 29.56010, 106.57336
 def xy(lat, lon): return ((lon - LON0) * math.cos(math.radians(LAT0)) * 111320.0, -(lat - LAT0) * 110540.0)
-PLAY_BASE = (-2800.0, -1400.0, 1750.0, 1130.0)  # шаг 5.86: прежняя игровая рамка
-# Шаг 5.87: достраиваем весь полуостров 渝中, включая западную оконечность и южную кромку.
-# Прямоугольник PLAY - границы камеры и движения; фактическая детализация ограничена
-# прежней рамкой или сушей главного острова (ACTIVE_POLY), поэтому дальние берега
-# за реками остаются только видом.
-PLAY = (-3000.0, -1400.0, 1750.0, 1400.0)
-CLIP_BASE = (-2890.0, -1450.0, 1800.0, 1180.0)
-CLIP = (-3000.0, -1450.0, 1800.0, 1400.0)
+PLAY_BASE = (-560.0, -1400.0, 1750.0, 1130.0)  # шаг 5.83: город до удаления западной части
+# Шаг 5.88: по отметке пользователя удалено всё западнее x = -560 м.
+# PLAY - границы карты; в 70 м от западного края (x = -490 м) стоит сплошной
+# барьер. Между краем карты и барьером остаётся пустая полоса 70 м.
+PLAY = (-560.0, -1400.0, 1750.0, 1400.0)
+CLIP_BASE = (-560.0, -1450.0, 1800.0, 1180.0)
+CLIP = (-560.0, -1450.0, 1800.0, 1400.0)
+BARRIER_X = -490.0                                             # 70 м от западного края карты
 ACTIVE_POLY = None
 _ACTIVE_BUFS = {}
 WY = -14.0                                    # уровень воды: набережные Чунцина высокие (оценка; в жизни 30-60 м)
 def ina(p, m=15.0):
+    if p[0] < BARRIER_X: return False                          # за барьером - пустая полоса до края карты
     if PLAY_BASE[0] - m <= p[0] <= PLAY_BASE[2] + m and PLAY_BASE[1] - m <= p[1] <= PLAY_BASE[3] + m: return True
     if ACTIVE_POLY is None: return False
     k = round(float(m), 2)
     if k not in _ACTIVE_BUFS: _ACTIVE_BUFS[k] = ACTIVE_POLY if k == 0 else ACTIVE_POLY.buffer(k, quad_segs=2)
     return _ACTIVE_BUFS[k].contains(Point(p))
 def inclip(p):
+    if p[0] < BARRIER_X: return False                          # дороги заканчиваются у барьера
     if CLIP_BASE[0] <= p[0] <= CLIP_BASE[2] and CLIP_BASE[1] <= p[1] <= CLIP_BASE[3]: return True
     if ACTIVE_POLY is None: return False
     if "clip" not in _ACTIVE_BUFS: _ACTIVE_BUFS["clip"] = ACTIVE_POLY.buffer(20.0, quad_segs=2)
@@ -84,6 +86,27 @@ class Tiles:
     игра не рисует квадраты за спиной и дальше заданного расстояния (строка G в chongqing.txt)."""
     def __init__(self): self.t = {}
     def poly(self, mat, p, uv, out=None):
+        # Шаг 5.88: в полосе между западным краем карты и барьером ничего
+        # не рисуем. Обрезаем именно геометрию тайла, поэтому дороги,
+        # бордюры, ограждения и декор не продолжаются за барьер даже там,
+        # где исходный полигон OSM пересекал линию x = BARRIER_X.
+        if min(q[0] for q in p) < BARRIER_X - 1e-6:
+            if max(q[0] for q in p) < BARRIER_X - 1e-6: return
+            pp = []; uu = []
+            for j in range(len(p)):
+                a = np.asarray(p[j - 1], dtype=float); b = np.asarray(p[j], dtype=float)
+                ua = np.asarray(uv[j - 1], dtype=float).reshape(-1); ub = np.asarray(uv[j], dtype=float).reshape(-1)
+                ina_ = a[0] >= BARRIER_X - 1e-6; inb_ = b[0] >= BARRIER_X - 1e-6
+                if inb_:
+                    if not ina_:
+                        t = (BARRIER_X - a[0]) / (b[0] - a[0])
+                        pp.append(a + (b - a) * t); uu.append(tuple(ua + (ub - ua) * t))
+                    pp.append(b); uu.append(tuple(ub))
+                elif ina_:
+                    t = (BARRIER_X - a[0]) / (b[0] - a[0])
+                    pp.append(a + (b - a) * t); uu.append(tuple(ua + (ub - ua) * t))
+            if len(pp) < 3: return
+            p, uv = pp, uu
         k = (math.floor(p[0][0] / TILE), math.floor(p[0][2] / TILE)); cx, cz = (k[0] + 0.5) * TILE, (k[1] + 0.5) * TILE
         self.t.setdefault(k, Mesh()).poly(mat, [(q[0] - cx, q[1], q[2] - cz) for q in p], uv, out)
     def write(self, prefix, far):
@@ -140,6 +163,7 @@ for wid8, hn in NEWH8.items():
 NEWH9 = {584370214: "suodao", 486221629: "theatre", 176283803: "riyue", 809271290: "hengda"}
 for wid9, hn in NEWH9.items():
     fp = HFP[hn]; c = fp["c"]; pp = [(c[0] + x, c[1] + z) for x, z in fp["poly"]]
+    if c[0] < BARRIER_X: continue                                    # шаг 5.88: здание в удалённой/забарьерной части не ставим
     lines.append(f"M cq_h_{hn} {c[0]:.2f} {c[1]:.2f}"); lines.append("P %d %s" % (len(pp), " ".join(f"{x:.1f} {z:.1f}" for x, z in pp)))
     lines.append(f"N {c[0]:.1f} {c[1]:.1f} {HEROES[hn]['sign1']}")
 # шаг 5.76: пять зданий внутри готового города - 联合国际 (287 м, башня на подиуме), 万豪行政公寓, 国贸格兰维大酒店, 国贸中心, 烟草大厦
@@ -172,7 +196,8 @@ skip_ids |= {q["way"] for v in HFP.values() for q in v.get("parts", [])}        
 WATER = Polygon(d["water"]["ext"], d["water"]["holes"]).buffer(0)                   # берега рек из OSM (tools/cq/make_osm5.py)
 # Главный остров - суша, на которой стоит памятник. Только она достраивается
 # за прежней рамкой; северный и южный берега остаются дальним силуэтом.
-ACTIVE_POLY = cq_infill._main_land(WATER)
+ACTIVE_POLY = cq_infill._main_land(WATER).intersection(sbox(PLAY[0], PLAY[1], PLAY[2], PLAY[3])).buffer(0)
+BARRIER_LINE = LineString([(BARRIER_X, PLAY[1] - 100.0), (BARRIER_X, PLAY[3] + 100.0)])
 for f in os.listdir(MODELS):
     if f.startswith("cq_b") and int(f[4:-4]) not in base_ids: os.remove(os.path.join(MODELS, f))
 OLD_W = list(walls); OLD = unary_union(walls)
@@ -186,6 +211,7 @@ for w in d["elements"]:
     if pg.geom_type != "Polygon": pg = max(pg.geoms, key=lambda q: q.area)
     c = pg.centroid
     if pg.area < 80.0 or not ina((c.x, c.y), 0.0) or WATER.intersection(pg).area > 0.5 * pg.area: continue
+    if pg.intersects(BARRIER_LINE.buffer(1.5)): continue                    # вдоль барьера остаётся свободный проход
     if w["id"] not in H_OVER and (pg.intersection(OLD).area > 0.05 * pg.area or any(pg.contains(q.centroid) for q in OLD_W)): continue
     cand.append((pg.area, w["id"], pg, w["tags"]))
 new_b = []; new_stats = []; new_tris = 0; LH = None
@@ -248,6 +274,8 @@ _target = unary_union([
     ACTIVE_POLY.intersection(sbox(-3000.0, -1400.0, -2450.0, 1400.0)),
 ]).buffer(0)
 _road_ob, _road_axes = cq_infill.osm_obstacles(d, nodes, _target)
+_target = _target.intersection(sbox(BARRIER_X, PLAY[1], PLAY[2], PLAY[3])).buffer(0)
+_road_ob.append(BARRIER_LINE.buffer(2.0))
 _placed = cq_infill.plan(_target, unary_union(walls), _road_ob, _road_axes)
 _infill_n, _infill_tris = cq_infill.build(MODELS, MATS, _placed, lines, walls, new_b, new_stats)
 new_tris += _infill_tris
@@ -688,7 +716,7 @@ def lamp2(p, ax, y0):                                                  # фон�
     stat["lamps"] += 1
 
 # ---- свободная земля между домами
-FREE = LAND0.difference(unary_union([BLOCK, LANE.buffer(0.6, quad_segs=1), OLDC, BRIDGES, Point(0.0, 0.0).buffer(60.0)])).intersection(sbox(PLAY[0] + 8, PLAY[1] + 8, PLAY[2] - 8, PLAY[3] - 8))
+FREE = LAND0.difference(unary_union([BLOCK, LANE.buffer(0.6, quad_segs=1), OLDC, BRIDGES, Point(0.0, 0.0).buffer(60.0)])).intersection(sbox(BARRIER_X + 8, PLAY[1] + 8, PLAY[2] - 8, PLAY[3] - 8))
 CORE = FREE.buffer(-5.0, quad_segs=2).buffer(4.0, quad_segs=2).simplify(0.4)
 pieces = sorted([q for q in polys(CORE) if q.area >= 260.0], key=lambda q: -q.area)
 ROADP = prep(ROAD); BUILDB = BUILD.buffer(3.0, quad_segs=1)
@@ -907,7 +935,7 @@ if best is not None:
 # вдоль кромки полуострова - каменный парапет (преграда). Прежняя земля-квадрат и плоская река шага 5.73 убираются.
 from shapely.geometry import box as sbox
 import cq_bridge
-FRAME = sbox(-3000.0, -1750.0, 1850.0, 2000.0); LAND = FRAME.difference(WATER).buffer(0)
+FRAME = sbox(PLAY[0], -1750.0, 1850.0, 2000.0); LAND = FRAME.difference(WATER).buffer(0)
 def water_tex(path, n=256, a=(38.0, 70.0, 68.0), b=(74.0, 104.0, 96.0), seed=73):
     """Вода Цзялин: зеленовато-серая, с мелкой рябью; плитка без швов (сумма синусов с целым числом периодов)."""
     from PIL import Image
@@ -926,7 +954,7 @@ lm = Mesh(); river_m2 = WATER.area
 # (под сушей её не видно: ломаная идёт по полуострову). Где именно проходит граница на воде - оценка.
 from shapely.ops import split as sh_split
 tipc = max((c_ for c_ in max(polys(LAND), key=lambda q: q.contains(Point(0.0, 0.0))).exterior.coords if c_[0] > 900.0), key=lambda c_: c_[0] * 0.34 - c_[1] * 0.94)      # самая дальняя точка мыса
-cut_ = LineString([(-3250.0, 373.33), (300.0, -100.0), (900.0, -600.0), (tipc[0] - 20.0, tipc[1] + 50.0), tipc, (tipc[0] + 900.0, tipc[1] - 700.0)])
+cut_ = LineString([(PLAY[0] - 100.0, 373.33), (300.0, -100.0), (900.0, -600.0), (tipc[0] - 20.0, tipc[1] + 50.0), tipc, (tipc[0] + 900.0, tipc[1] - 700.0)])
 water_tex(os.path.join(MODELS, "cq_water2.jpg"), a=(76.0, 70.0, 52.0), b=(112.0, 102.0, 76.0), seed=74); MATS["water2"] = ("cq_water2.jpg", 0)
 for part_ in sh_split(FRAME, cut_).geoms:
     mat_ = "water" if part_.centroid.y < -300.0 else "water2"
@@ -967,6 +995,7 @@ import cq_cable
 vbridge_info = []
 for vb_ in d.get("vbridges", []):
     A_ = np.array(vb_["A"], float); B_ = np.array(vb_["B"], float); L_ = float(np.linalg.norm(B_ - A_)); u_ = (B_ - A_) / L_; n_ = np.array([-u_[1], u_[0]])
+    if not FRAME.contains(Point(A_)) and not FRAME.contains(Point(B_)): continue   # шаг 5.88: мосты удалённого запада не строятся
     A_ = A_ + n_ * vb_.get("off", 0.0); B_ = B_ + n_ * vb_.get("off", 0.0); hf_ = float(vb_["half"])
     ax_ = LineString([tuple(A_), tuple(B_)]); iw_ = ax_.intersection(WATER); ss_ = [ax_.project(Point(c_)) for g_ in getattr(iw_, "geoms", [iw_]) for c_ in g_.coords]
     wa_, wb_ = min(ss_), max(ss_); s0_ = wa_ + 0.6; s1_ = min(L_, wb_ + 60.0)
@@ -1035,11 +1064,20 @@ for q in ([bl] if bl.geom_type == "LineString" else [x for x in getattr(bl, "geo
                     [(0.0, 0.0), (L / 1.2, 0.0), (L / 1.2, 0.9), (0.0, 0.9)], np.array([nn[0] * sg, 0.0, nn[1] * sg]))
         dm.poly("curb", [P3(a - nn, 1.1), P3(b - nn, 1.1), P3(b + nn, 1.1), P3(a + nn, 1.1)], [(0.0, 0.0), (L / 1.2, 0.0), (L / 1.2, 0.4), (0.0, 0.4)], UP)
         new_L.append((float(a[0]), float(a[1]), float(b[0]), float(b[1])))
+# ---- шаг 5.88: сплошной барьер в 70 м от западного края карты.
+# Линия идёт по суше от воды до воды; дороги и тропинки заканчиваются у неё.
+barrier_parts = []
+for q in lines_of(BARRIER_LINE.intersection(MAINL.buffer(0.4))):
+    if q.length >= 1.0:
+        fence_run(q, 0.0)
+        barrier_parts.append(q)
+print("BARRIER", BARRIER_X, "segments", len(barrier_parts), "length", round(sum(q.length for q in barrier_parts), 1), flush=True)
 # ---- дальние берега: дома одной лёгкой моделью (контур и высота - OSM; где высоты нет - оценка по площади)
 fm = Mesh(); far_n = 0; far_est = 0
 for fb in d.get("far", []):
     pg = Polygon(fb["p"]).buffer(0)
     if pg.geom_type != "Polygon" or WATER.intersection(pg).area > 0.3 * pg.area: continue
+    if not FRAME.contains(pg.centroid): continue                                # шаг 5.88: силуэты удалённого запада не нужны
     # В прежней рамке и на главном острове стоят настоящие здания; дальние
     # силуэты на том берегу сохраняются (при расширении PLAY их не удаляем).
     if sbox(PLAY_BASE[0], -1094.0, 1226.0, PLAY_BASE[3]).contains(pg.centroid) or ACTIVE_POLY.contains(pg.centroid) or C_COR.intersects(pg): continue

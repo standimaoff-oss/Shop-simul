@@ -4,23 +4,23 @@
 
 Скачать Windows-релиз: https://github.com/standimaoff-oss/Shop-simul/raw/refs/heads/arena/4ba434fe-shop-simul/ShopSim-win64-0.5.86.zip
 
-## План Чунцина: весь полуостров, без размытых зон
+## План шага 5.88: запад удалён, барьер в 70 м от края
 
-![План Чунцина: весь полуостров, без размытых зон](chongqing_plan.png)
+![План Чунцина, шаг 5.88](chongqing_plan.png)
 
 [Открыть оригинал плана на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_plan.png)
 
-## Новые районы: западная оконечность и южная кромка
+## Барьер и южная часть
 
-![Западная оконечность](chongqing_west.png)
+![Барьер](chongqing_barrier.png)
 
-[Открыть оригинал: западная оконечность](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_west.png)
+[Открыть оригинал: барьер](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_barrier.png)
 
-![Южная кромка](chongqing_south.png)
+![Южная часть](chongqing_south.png)
 
-[Открыть оригинал: южная кромка](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_south.png)
+[Открыть оригинал: южная часть](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_south.png)
 
-План и фрагменты построены по данным карты шага 5.87. Это не новые игровые кадры; новые игровые скриншоты в этой Linux-сборке не создавались.
+План и фрагменты построены по данным карты шага 5.88. Это не новые игровые кадры; старые снимки западных районов оставлены только как история и помечены «до удаления».
 
 ## Все изображения
 
@@ -42,15 +42,15 @@
 
 [Открыть оригинал](cq/street1/renders/clay_relief_check.jpg)
 
-### Чунцин, запад — игровой кадр шага 5.85
+### Чунцин, запад — старый игровой кадр шага 5.85 (до удаления)
 
-![Чунцин, запад — игровой кадр шага 5.85](screenshots/5_85_west.jpg)
+![Чунцин, запад — старый игровой кадр шага 5.85 (до удаления)](screenshots/5_85_west.jpg)
 
 [Открыть оригинал](screenshots/5_85_west.jpg)
 
-### Чунцин, запад — игровой кадр шага 5.84
+### Чунцин, запад — старый игровой кадр шага 5.84 (до удаления)
 
-![Чунцин, запад — игровой кадр шага 5.84](screenshots/5_84_west.jpg)
+![Чунцин, запад — старый игровой кадр шага 5.84 (до удаления)](screenshots/5_84_west.jpg)
 
 [Открыть оригинал](screenshots/5_84_west.jpg)
 

@@ -31,9 +31,8 @@ from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-FRAME = (-3000.0, -1750.0, 1850.0, 2000.0)   # земля и вода шага 5.86
-WEST_ROADS = -3000.0                          # весь полуостров внутри рамки
-WEST_NO_HOUSES = -3000.0                      # размытых и недостроенных зон нет
+FRAME = (-560.0, -1750.0, 1850.0, 2000.0)    # шаг 5.88: западнее x = -560 м удалено
+BARRIER_X = -490.0                            # 70 м от западного края карты
 
 
 def read_map(assets):
@@ -94,7 +93,7 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "docs", "chongqing_plan.png")
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
-    roads, paths, walls, labels = [], [], [], []
+    roads, paths, walls, labels, barriers = [], [], [], [], []
     play = None
     for ln in read_map(assets).splitlines():
         p = ln.split()
@@ -118,6 +117,10 @@ def main():
                 walls.append(list(zip(vals[0::2], vals[1::2])))
             elif k == "N":
                 labels.append((float(p[1]), float(p[2]), " ".join(p[3:])))
+            elif k == "L":
+                x0, z0, x1, z1 = map(float, p[1:5])
+                if abs(x0 - BARRIER_X) < 0.05 and abs(x1 - BARRIER_X) < 0.05:
+                    barriers.append((x0, z0, x1, z1))
         except (ValueError, IndexError):
             continue
     if play is None:
@@ -135,11 +138,12 @@ def main():
     other_land = land.difference(main)
 
     play_poly = main.intersection(box(play[0], play[1], play[2], play[3]))
-    # Шаг 5.87: остров достроен целиком. Красной/размытой зоны больше нет:
-    # за прежней кромкой стоят кварталы, дворы, улицы и набережная.
+    # Шаг 5.88: область западнее x = -560 м удалена. На плане её нет,
+    # размытия тоже нет; в 70 м от нового края стоит барьер.
     done = play_poly
     roads_only = Polygon()
-    not_built = main.difference(play_poly)   # при полной рамке пусто
+    not_built = main.difference(play_poly)
+    buffer_zone = main.intersection(box(play[0], play[1], BARRIER_X, play[3]))
 
     fig = plt.figure(figsize=(18, 12), facecolor="#f4f1ea")
     ax = fig.add_axes([0.025, 0.045, 0.725, 0.885])
@@ -153,6 +157,7 @@ def main():
 
     # зоны: полупрозрачная заливка поверх суши
     add_poly(ax, done, facecolor="#59b86a", edgecolor="none", alpha=0.30, zorder=2)
+    add_poly(ax, buffer_zone, facecolor="#8c9399", edgecolor="none", alpha=0.45, zorder=3)
     add_poly(ax, other_land, facecolor="#8c9399", edgecolor="none", alpha=0.55, zorder=2)
     # Единый зелёный контур: прежних красных штриховок и размытых областей нет.
     add_poly(ax, play_poly, facecolor="none", edgecolor="#2b7a3b", linewidth=1.3,
@@ -192,6 +197,10 @@ def main():
             continue
         ax.plot(x, z, marker="o", markersize=1.7, color="#b27a13", zorder=8)
 
+    # барьер у западного края карты
+    for x0, z0, x1, z1 in barriers:
+        ax.plot([x0, x1], [z0, z1], color="#b3261e", linewidth=1.8, zorder=11,
+                solid_capstyle="round")
     # мосты: пешеходные BE и «только вид» VB
     for ln in read_map(assets).splitlines():
         p = ln.split()
@@ -211,10 +220,7 @@ def main():
 
     zone_text(50, -780, "ЦЕНТР + ВОСТОК", "улицы 1–5, набережные, мыс Чаотяньмэнь\nготово: шаги 5.67–5.78")
     zone_text(-120, 730, "ЮГ ДО ЯНЦЗЫ", "готово: шаг 5.83")
-    zone_text(-1030, -400, "ЗАПАД 1", "готово: шаг 5.84")
-    zone_text(-1960, -560, "ЗАПАД 2", "готово: шаг 5.85")
-    zone_text(-2635, -520, "ЗАПАД 3", "готово: шаг 5.86 + 5.87\nкварталы, дворы, набережная")
-    zone_text(-2905, 640, "ЗАПАДНАЯ ОКОНЕЧНОСТЬ", "готово: шаг 5.87\nдома, улицы, южная кромка", color="#173c24")
+    zone_text(-380, -700, "БАРЬЕР", "70 м от западного края карты", color="#8f1d17")
     ax.text(500, -1610, "ТОЛЬКО ВИД · СЕВЕРНЫЙ БЕРЕГ", ha="center", va="center",
             fontsize=9, color="#4c5459", fontweight="bold", zorder=12)
     ax.text(1280, 850, "ТОЛЬКО ВИД\nЮЖНЫЙ БЕРЕГ", ha="center", va="center",
@@ -223,8 +229,7 @@ def main():
     ax.text(210, -585, "Хунъяддун", ha="left", fontsize=8, color="#302d28", zorder=12)
     ax.text(1015, -895, "Raffles City", ha="left", fontsize=8, color="#302d28", zorder=12)
     ax.text(465, -245, "монастырь Лоханьсы", ha="left", fontsize=8, color="#302d28", zorder=12)
-    ax.text(-2290, -520, "Народный дворец", ha="center", fontsize=7.5, color="#302d28", zorder=12)
-    ax.text(-640, -30, "Poly Plaza", ha="center", fontsize=7.2, color="#302d28", zorder=12)
+    ax.text(-470, 1120, "Край карты: x = −560 м", ha="left", fontsize=7.5, color="#302d28", zorder=12)
 
     # реки
     ax.text(-750, -1500, "река Цзялин", ha="center", fontsize=11, style="italic",
@@ -252,7 +257,7 @@ def main():
     ax.plot([x0, x0], [z0 - 35, z0 + 35], color="#25323a", linewidth=1.2, zorder=15)
     ax.plot([x0 + 1000, x0 + 1000], [z0 - 35, z0 + 35], color="#25323a", linewidth=1.2, zorder=15)
     ax.text(x0 + 500, z0 - 85, "1 км", ha="center", fontsize=9, color="#25323a", zorder=15)
-    ax.set_title("ЧУНЦИН · ПЛАН СВЕРХУ · ПОЛНЫЙ ОСТРОВ\nпо данным карты игры, шаги 5.67–5.87 · без размытых зон",
+    ax.set_title("ЧУНЦИН · ПЛАН СВЕРХУ · ШАГ 5.88\nзападнее x = −560 м удалено · барьер в 70 м от края · без размытия",
                  fontsize=17, fontweight="bold", color="#20252a", pad=14)
 
     # ---------------------------------------------------------------- боковая панель
@@ -262,7 +267,9 @@ def main():
         ("#59b86a", "Готово, полный город", "%s км² · весь полуостров" % fmt_area(done)),
         ("#8c9399", "Только вид / недоступно", "%s км² · дальние берега" % fmt_area(other_land)),
         ("#c25c4a", "Мост, можно пройти", "Цяньсымэнь, Дуншуймэнь"),
-        ("#8a8f94", "Мост только вид", "Хуанхуаюань, через Янцзы"),
+        ("#a8d2de", "Вода", "Янцзы и Цзялин"),
+        ("#8c9399", "Полоса без застройки", "70 м от края до барьера"),
+        ("#b3261e", "Барьер", "70 м от западного края карты"),
     ]
     y = 0.935
     for color, title, sub in entries:
@@ -281,12 +288,12 @@ def main():
     typ_n = sum(1 for ln in read_map(assets).splitlines() if ln.startswith("M cq_b"))
     road_km = sum(LineString(pts).length for _, _, pts in roads) / 1000.0
     have = [
-        "полуостров Юйчжун: 4 850 × 2 800 м;",
-        "%s типовых домов, 44 здания-модели;" % f"{typ_n:,}".replace(",", " "),
+        "оставлена восточная часть полуострова Юйчжун;",
+        "%s зданий на карте, 44 здания-модели;" % f"{typ_n:,}".replace(",", " "),
         "улицы %.0f км, перекрёстки и переходы;" % road_km,
         "машины, светофоры, прохожие и дворы;",
-        "западная оконечность и южная кромка;",
-        "две реки, 4 моста, канатная дорога.",
+        "барьер в 70 м от западного края;",
+        "две реки, 2 моста, канатная дорога.",
     ]
     for t in have:
         side.text(0.0, y, "• " + t, fontsize=8.5, color="#33373a", va="top", wrap=True)
@@ -308,12 +315,11 @@ def main():
         y -= 0.047
 
     side.text(0.0, 0.012,
-              "Зелёная рамка — граница PLAY. Западная оконечность\n"
-              "и южная кромка достроены в шаге 5.87: дома стоят\n"
-              "вдоль улиц OSM, внутри кварталов — дворы. Там, где\n"
-              "в OSM нет контуров, использован тот же генератор\n"
-              "фасадов, что и в остальном городе. Размытия на плане\n"
-              "нет. Дальние берега за реками — только вид.",
+              "Зелёная рамка — граница PLAY. Западнее x = −560 м\n"
+              "карта удалена по отметке на присланном плане. Барьер\n"
+              "стоит на x = −490 м, в 70 м от края; между ним и краем —\n"
+              "пустая полоса. Размытия на плане нет. Дальние берега\n"
+              "за реками внутри рамки — только вид.",
               fontsize=7.8, color="#555", va="bottom", transform=side.transAxes)
 
     fig.savefig(out, dpi=170, facecolor=fig.get_facecolor())
@@ -321,8 +327,8 @@ def main():
     print("план:", out)
     print("площади, км²: готово %.3f, не построено %.3f, только вид %.3f" %
           (area_km2(done), area_km2(not_built), area_km2(other_land)))
-    print("объекты карты: дороги %d, дорожки %d, контуры %d, подписи %d" %
-          (len(roads), len(paths), len(walls), len(labels)))
+    print("объекты карты: дороги %d, дорожки %d, контуры %d, подписи %d, барьер %d" %
+          (len(roads), len(paths), len(walls), len(labels), len(barriers)))
 
 
 if __name__ == "__main__":
