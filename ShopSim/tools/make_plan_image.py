@@ -26,14 +26,14 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path
 from matplotlib.lines import Line2D
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FRAME = (-3000.0, -1750.0, 1850.0, 2000.0)   # земля и вода шага 5.86
-WEST_ROADS = -2800.0                          # площадка игрока
-WEST_NO_HOUSES = -2450.0                      # западнее: дороги без зданий (OSM пуст)
+WEST_ROADS = -3000.0                          # весь полуостров внутри рамки
+WEST_NO_HOUSES = -3000.0                      # размытых и недостроенных зон нет
 
 
 def read_map(assets):
@@ -135,9 +135,11 @@ def main():
     other_land = land.difference(main)
 
     play_poly = main.intersection(box(play[0], play[1], play[2], play[3]))
-    done = play_poly.intersection(box(WEST_NO_HOUSES, play[1], play[2] + 1, play[3]))
-    roads_only = play_poly.intersection(box(play[0], play[1], WEST_NO_HOUSES, play[3]))
-    not_built = main.difference(play_poly)   # западная полоса и узкая кромка южнее PLAY
+    # Шаг 5.87: остров достроен целиком. Красной/размытой зоны больше нет:
+    # за прежней кромкой стоят кварталы, дворы, улицы и набережная.
+    done = play_poly
+    roads_only = Polygon()
+    not_built = main.difference(play_poly)   # при полной рамке пусто
 
     fig = plt.figure(figsize=(18, 12), facecolor="#f4f1ea")
     ax = fig.add_axes([0.025, 0.045, 0.725, 0.885])
@@ -151,14 +153,8 @@ def main():
 
     # зоны: полупрозрачная заливка поверх суши
     add_poly(ax, done, facecolor="#59b86a", edgecolor="none", alpha=0.30, zorder=2)
-    add_poly(ax, roads_only, facecolor="#f2b63d", edgecolor="none", alpha=0.40, zorder=2)
-    add_poly(ax, not_built, facecolor="#df5353", edgecolor="none", alpha=0.38, zorder=2)
     add_poly(ax, other_land, facecolor="#8c9399", edgecolor="none", alpha=0.55, zorder=2)
-    # красная штриховка неготовой зоны
-    add_poly(ax, not_built, facecolor="none", edgecolor="#b32626", linewidth=1.1,
-             hatch="////", alpha=0.85, zorder=3)
-    add_poly(ax, roads_only, facecolor="none", edgecolor="#b97a0b", linewidth=1.0,
-             linestyle="--", zorder=3)
+    # Единый зелёный контур: прежних красных штриховок и размытых областей нет.
     add_poly(ax, play_poly, facecolor="none", edgecolor="#2b7a3b", linewidth=1.3,
              linestyle=(0, (5, 3)), zorder=4)
 
@@ -217,8 +213,8 @@ def main():
     zone_text(-120, 730, "ЮГ ДО ЯНЦЗЫ", "готово: шаг 5.83")
     zone_text(-1030, -400, "ЗАПАД 1", "готово: шаг 5.84")
     zone_text(-1960, -560, "ЗАПАД 2", "готово: шаг 5.85")
-    zone_text(-2635, -520, "ЗАПАД 3", "дороги и набережная: шаг 5.86\nзданий нет в OSM", color="#8a5b08")
-    zone_text(-2905, 640, "НЕ ГОТОВО", "вне PLAY: западнее −2800 м\nи кромка южнее z = 1130 м", color="#9e1f1f")
+    zone_text(-2635, -520, "ЗАПАД 3", "готово: шаг 5.86 + 5.87\nкварталы, дворы, набережная")
+    zone_text(-2905, 640, "ЗАПАДНАЯ ОКОНЕЧНОСТЬ", "готово: шаг 5.87\nдома, улицы, южная кромка", color="#173c24")
     ax.text(500, -1610, "ТОЛЬКО ВИД · СЕВЕРНЫЙ БЕРЕГ", ha="center", va="center",
             fontsize=9, color="#4c5459", fontweight="bold", zorder=12)
     ax.text(1280, 850, "ТОЛЬКО ВИД\nЮЖНЫЙ БЕРЕГ", ha="center", va="center",
@@ -256,17 +252,15 @@ def main():
     ax.plot([x0, x0], [z0 - 35, z0 + 35], color="#25323a", linewidth=1.2, zorder=15)
     ax.plot([x0 + 1000, x0 + 1000], [z0 - 35, z0 + 35], color="#25323a", linewidth=1.2, zorder=15)
     ax.text(x0 + 500, z0 - 85, "1 км", ha="center", fontsize=9, color="#25323a", zorder=15)
-    ax.set_title("ЧУНЦИН · ПЛАН СВЕРХУ · ShopSim 0.5.86\nпо данным карты игры, шаги 5.67–5.86",
+    ax.set_title("ЧУНЦИН · ПЛАН СВЕРХУ · ПОЛНЫЙ ОСТРОВ\nпо данным карты игры, шаги 5.67–5.87 · без размытых зон",
                  fontsize=17, fontweight="bold", color="#20252a", pad=14)
 
     # ---------------------------------------------------------------- боковая панель
     side.text(0.0, 0.985, "ЛЕГЕНДА ЗОН", fontsize=13, fontweight="bold", color="#20252a",
               va="top")
     entries = [
-        ("#59b86a", "Готово, полный город", "%s км² · до x = −2450 м" % fmt_area(done)),
-        ("#f2b63d", "Готово частично", "%s км² · дороги, зданий нет" % fmt_area(roads_only)),
-        ("#df5353", "Не готово, вне PLAY", "%s км² · запад и южная кромка" % fmt_area(not_built)),
-        ("#8c9399", "Только вид / недоступно", "дальние берега, за реками"),
+        ("#59b86a", "Готово, полный город", "%s км² · весь полуостров" % fmt_area(done)),
+        ("#8c9399", "Только вид / недоступно", "%s км² · дальние берега" % fmt_area(other_land)),
         ("#c25c4a", "Мост, можно пройти", "Цяньсымэнь, Дуншуймэнь"),
         ("#8a8f94", "Мост только вид", "Хуанхуаюань, через Янцзы"),
     ]
@@ -284,12 +278,14 @@ def main():
     y -= 0.012
     side.text(0.0, y, "ЧТО УЖЕ ЕСТЬ", fontsize=11.5, fontweight="bold", color="#20252a", va="top")
     y -= 0.035
+    typ_n = sum(1 for ln in read_map(assets).splitlines() if ln.startswith("M cq_b"))
+    road_km = sum(LineString(pts).length for _, _, pts in roads) / 1000.0
     have = [
-        "полуостров Юйчжун: 4 550 × 2 530 м;",
-        "1 220 типовых домов, 44 здания-модели;",
-        "улицы 119 км, 543 перекрёстка;",
-        "машины, светофоры, 727 переходов;",
-        "прохожие, дворы, стоянки, монастырь;",
+        "полуостров Юйчжун: 4 850 × 2 800 м;",
+        "%s типовых домов, 44 здания-модели;" % f"{typ_n:,}".replace(",", " "),
+        "улицы %.0f км, перекрёстки и переходы;" % road_km,
+        "машины, светофоры, прохожие и дворы;",
+        "западная оконечность и южная кромка;",
         "две реки, 4 моста, канатная дорога.",
     ]
     for t in have:
@@ -297,8 +293,8 @@ def main():
         y -= 0.040
 
     y -= 0.012
-    side.text(0.0, y, "НЕ ГОТОВО ВНУТРИ ГОРОДА", fontsize=11.5, fontweight="bold",
-              color="#9e1f1f", va="top")
+    side.text(0.0, y, "ЧТО ЕЩЁ НЕ СДЕЛАНО", fontsize=11.5, fontweight="bold",
+              color="#7a4b12", va="top")
     y -= 0.035
     todo = [
         "магазины и жильё в Чунцине;",
@@ -312,18 +308,19 @@ def main():
         y -= 0.047
 
     side.text(0.0, 0.012,
-              "Зелёная рамка — граница PLAY. Красным за PLAY\n"
-              "западнее −2800 м не строилось. Западнее −2450 м в OSM\n"
-              "нет контуров зданий: это ограничение данных, а не\n"
-              "недостроенный квартал. Силуэты за кромкой\n"
-              "и дальние берега в игру не входят — только вид.",
+              "Зелёная рамка — граница PLAY. Западная оконечность\n"
+              "и южная кромка достроены в шаге 5.87: дома стоят\n"
+              "вдоль улиц OSM, внутри кварталов — дворы. Там, где\n"
+              "в OSM нет контуров, использован тот же генератор\n"
+              "фасадов, что и в остальном городе. Размытия на плане\n"
+              "нет. Дальние берега за реками — только вид.",
               fontsize=7.8, color="#555", va="bottom", transform=side.transAxes)
 
     fig.savefig(out, dpi=170, facecolor=fig.get_facecolor())
     plt.close(fig)
     print("план:", out)
-    print("площади, км²: готово %.3f, дороги без зданий %.3f, не построено %.3f, только вид %.3f" %
-          (area_km2(done), area_km2(roads_only), area_km2(not_built), area_km2(other_land)))
+    print("площади, км²: готово %.3f, не построено %.3f, только вид %.3f" %
+          (area_km2(done), area_km2(not_built), area_km2(other_land)))
     print("объекты карты: дороги %d, дорожки %d, контуры %d, подписи %d" %
           (len(roads), len(paths), len(walls), len(labels)))
 

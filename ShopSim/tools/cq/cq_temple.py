@@ -35,6 +35,8 @@ YARD = (-24.33, 24.33, -14.0, 31.33); YARD_Y = 0.06                   # двор
 
 def make_tex(path):
     from PIL import Image, ImageDraw, ImageFont
+    if os.path.exists(path) and not os.path.exists(FONT):
+        return                                                       # в песочнице нет Noto CJK: сохраняем уже собранную доску с надписями
     im = Image.new("RGB", (512, 512), (0, 0, 0)); d = ImageDraw.Draw(im)
     for k, n in enumerate(COLS): d.rectangle([k % 8 * 64, k // 8 * 64, k % 8 * 64 + 63, k // 8 * 64 + 63], fill=RGB[n])
     for row, text in enumerate(("罗汉寺", "大雄宝殿")):               # доски 4:1: тёмно-синее поле, золотая рама и знаки

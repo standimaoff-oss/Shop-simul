@@ -4,98 +4,112 @@
 
 Скачать Windows-релиз: https://github.com/standimaoff-oss/Shop-simul/raw/refs/heads/arena/4ba434fe-shop-simul/ShopSim-win64-0.5.86.zip
 
-## План Чунцина: готовые и неготовые зоны
+## План Чунцина: весь полуостров, без размытых зон
 
-![План Чунцина: готовые и неготовые зоны](chongqing_plan.png)
+![План Чунцина: весь полуостров, без размытых зон](chongqing_plan.png)
 
-[Открыть оригинал](chongqing_plan.png)
+[Открыть оригинал плана на GitHub](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_plan.png)
 
-## berlin after 1 reichstag
+## Новые районы: западная оконечность и южная кромка
 
-![berlin after 1 reichstag](berlin/photos/berlin_after_1_reichstag.png)
+![Западная оконечность](chongqing_west.png)
 
-[Открыть оригинал](berlin/photos/berlin_after_1_reichstag.png)
+[Открыть оригинал: западная оконечность](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_west.png)
 
-## berlin after 2 spree
+![Южная кромка](chongqing_south.png)
 
-![berlin after 2 spree](berlin/photos/berlin_after_2_spree.png)
+[Открыть оригинал: южная кромка](https://github.com/standimaoff-oss/Shop-simul/blob/arena/4ba434fe-shop-simul/ShopSim/docs/chongqing_south.png)
 
-[Открыть оригинал](berlin/photos/berlin_after_2_spree.png)
+План и фрагменты построены по данным карты шага 5.87. Это не новые игровые кадры; новые игровые скриншоты в этой Linux-сборке не создавались.
 
-## berlin after 3 forecourt close
+## Все изображения
 
-![berlin after 3 forecourt close](berlin/photos/berlin_after_3_forecourt_close.png)
+### Чунцин — контактный лист моделей
 
-[Открыть оригинал](berlin/photos/berlin_after_3_forecourt_close.png)
-
-## berlin before 1 reichstag
-
-![berlin before 1 reichstag](berlin/photos/berlin_before_1_reichstag.png)
-
-[Открыть оригинал](berlin/photos/berlin_before_1_reichstag.png)
-
-## berlin before 2 spree
-
-![berlin before 2 spree](berlin/photos/berlin_before_2_spree.png)
-
-[Открыть оригинал](berlin/photos/berlin_before_2_spree.png)
-
-## berlin compare 1 crop before top after bottom
-
-![berlin compare 1 crop before top after bottom](berlin/photos/berlin_compare_1_crop_before_top_after_bottom.png)
-
-[Открыть оригинал](berlin/photos/berlin_compare_1_crop_before_top_after_bottom.png)
-
-## berlin compare 1 west before top after bottom
-
-![berlin compare 1 west before top after bottom](berlin/photos/berlin_compare_1_west_before_top_after_bottom.png)
-
-[Открыть оригинал](berlin/photos/berlin_compare_1_west_before_top_after_bottom.png)
-
-## edge guide
-
-![edge guide](cq/street1/guides/edge_guide.png)
-
-[Открыть оригинал](cq/street1/guides/edge_guide.png)
-
-## uv layout
-
-![uv layout](cq/street1/guides/uv_layout.png)
-
-[Открыть оригинал](cq/street1/guides/uv_layout.png)
-
-## uv mask
-
-![uv mask](cq/street1/guides/uv_mask.png)
-
-[Открыть оригинал](cq/street1/guides/uv_mask.png)
-
-## clay relief check
-
-![clay relief check](cq/street1/renders/clay_relief_check.jpg)
-
-[Открыть оригинал](cq/street1/renders/clay_relief_check.jpg)
-
-## hero 3q
-
-![hero 3q](cq/street1/renders/hero_3q.jpg)
-
-[Открыть оригинал](cq/street1/renders/hero_3q.jpg)
-
-## qa contact sheet
-
-![qa contact sheet](cq/street1/renders/qa_contact_sheet.jpg)
+![Чунцин — контактный лист моделей](cq/street1/renders/qa_contact_sheet.jpg)
 
 [Открыть оригинал](cq/street1/renders/qa_contact_sheet.jpg)
 
-## 5 84 west
+### Чунцин — здания-модели
 
-![5 84 west](screenshots/5_84_west.jpg)
+![Чунцин — здания-модели](cq/street1/renders/hero_3q.jpg)
+
+[Открыть оригинал](cq/street1/renders/hero_3q.jpg)
+
+### Чунцин — проверка рельефа
+
+![Чунцин — проверка рельефа](cq/street1/renders/clay_relief_check.jpg)
+
+[Открыть оригинал](cq/street1/renders/clay_relief_check.jpg)
+
+### Чунцин, запад — игровой кадр шага 5.85
+
+![Чунцин, запад — игровой кадр шага 5.85](screenshots/5_85_west.jpg)
+
+[Открыть оригинал](screenshots/5_85_west.jpg)
+
+### Чунцин, запад — игровой кадр шага 5.84
+
+![Чунцин, запад — игровой кадр шага 5.84](screenshots/5_84_west.jpg)
 
 [Открыть оригинал](screenshots/5_84_west.jpg)
 
-## 5 85 west
+### Технический гайд: края
 
-![5 85 west](screenshots/5_85_west.jpg)
+![Технический гайд: края](cq/street1/guides/edge_guide.png)
 
-[Открыть оригинал](screenshots/5_85_west.jpg)
+[Открыть оригинал](cq/street1/guides/edge_guide.png)
+
+### Технический гайд: UV-развёртка
+
+![Технический гайд: UV-развёртка](cq/street1/guides/uv_layout.png)
+
+[Открыть оригинал](cq/street1/guides/uv_layout.png)
+
+### Технический гайд: UV-маска
+
+![Технический гайд: UV-маска](cq/street1/guides/uv_mask.png)
+
+[Открыть оригинал](cq/street1/guides/uv_mask.png)
+
+### Берлин после 1 — Рейхстаг
+
+![Берлин после 1 — Рейхстаг](berlin/photos/berlin_after_1_reichstag.png)
+
+[Открыть оригинал](berlin/photos/berlin_after_1_reichstag.png)
+
+### Берлин после 2 — Шпрее
+
+![Берлин после 2 — Шпрее](berlin/photos/berlin_after_2_spree.png)
+
+[Открыть оригинал](berlin/photos/berlin_after_2_spree.png)
+
+### Берлин после 3 — площадь крупно
+
+![Берлин после 3 — площадь крупно](berlin/photos/berlin_after_3_forecourt_close.png)
+
+[Открыть оригинал](berlin/photos/berlin_after_3_forecourt_close.png)
+
+### Берлин до 1 — Рейхстаг
+
+![Берлин до 1 — Рейхстаг](berlin/photos/berlin_before_1_reichstag.png)
+
+[Открыть оригинал](berlin/photos/berlin_before_1_reichstag.png)
+
+### Берлин до 2 — Шпрее
+
+![Берлин до 2 — Шпрее](berlin/photos/berlin_before_2_spree.png)
+
+[Открыть оригинал](berlin/photos/berlin_before_2_spree.png)
+
+### Берлин — сравнение, верх/низ
+
+![Берлин — сравнение, верх/низ](berlin/photos/berlin_compare_1_crop_before_top_after_bottom.png)
+
+[Открыть оригинал](berlin/photos/berlin_compare_1_crop_before_top_after_bottom.png)
+
+### Берлин — сравнение запада, верх/низ
+
+![Берлин — сравнение запада, верх/низ](berlin/photos/berlin_compare_1_west_before_top_after_bottom.png)
+
+[Открыть оригинал](berlin/photos/berlin_compare_1_west_before_top_after_bottom.png)

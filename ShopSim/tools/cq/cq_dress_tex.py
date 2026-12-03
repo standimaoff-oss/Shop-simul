@@ -3,6 +3,7 @@
 # Всё нарисовано здесь же (Pillow, шрифт Noto Sans CJK); настоящих табличек Чунцина в работе не было - вид условный.
 #   REG2[имя] = (u0, v0, u1, v1) - место на картинке (v сверху вниз), make(path) - записать картинку
 from PIL import Image, ImageDraw, ImageFont
+import os
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 W, H = 512, 256
 BOX = {"fence": (0, 0, 256, 128), "barrier": (0, 132, 256, 148), "psign": (260, 0, 356, 96), "ptext": (360, 0, 504, 48), "yard": (360, 52, 504, 100), "hao": (260, 100, 308, 148), "blue": (312, 104, 340, 144)}
@@ -13,6 +14,8 @@ def _font(sz): return ImageFont.truetype(FONT, sz, index=2)
 def _ctext(d, box, s, f, fill):
     x0, y0, x1, y1 = box; bb = d.textbbox((0, 0), s, font=f); d.text(((x0 + x1) / 2 - (bb[0] + bb[2]) / 2, (y0 + y1) / 2 - (bb[1] + bb[3]) / 2), s, font=f, fill=fill)
 def make(path):
+    if os.path.exists(path) and not os.path.exists(FONT):
+        return                                                       # нет Noto CJK: оставляем уже собранный лист декора
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     x0, y0, x1, y1 = BOX["fence"]; G = (38, 62, 48, 255); G2 = (60, 92, 72, 255)       # забор: секция 2,5 х 1,6 м - столбы по краям, прутья с остриями, две поперечины
     for x in range(x0 + 14, x1 - 8, 16): d.rectangle([x, y0 + 14, x + 3, y1 - 1], fill=G); d.polygon([(x - 2, y0 + 14), (x + 1.5, y0 + 2), (x + 5, y0 + 14)], fill=G2)

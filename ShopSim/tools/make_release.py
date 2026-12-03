@@ -135,8 +135,9 @@ def main():
 
 Сохранение: save\shopsim_save.txt рядом с игрой. Новая игра: ShopSim.exe --newgame.
 
-Чунцин: F3 -> «Перемещение» -> «Чунцин (стройка)». План с отметками
-готовых и неготовых зон: docs\chongqing_plan.png.
+Чунцин: F3 -> «Перемещение» -> «Чунцин (стройка)».
+Полный план острова без недостроенных зон: docs\chongqing_plan.png.
+Новые районы: docs\chongqing_west.png и docs\chongqing_south.png.
 
 Это ПК-версия. Телефонная сборка в этот архив не входит.
 """
@@ -149,15 +150,18 @@ def main():
             "ShopSim.exe SHA-256: " + sha(exe),
             "план SHA-256: " + sha(pb),
             "",
-            "Игровые проверки эталона (не этого упаковщика): docs/cq/street20/QA_REPORT.md",
-            "  cqtest: 5 групп x 12 seed, все PASS; Wine cqtest и airtest: PASS.",
-            "  Здесь, в Linux-песочнице без Windows/Wine, ShopSim.exe не запускался:",
+            "Карта: шаг 5.87, весь полуостров 渝中; новые районы и ограничения:",
+            "  docs/cq/street20/QA_REPORT.md",
+            "  Базовый EXE 0.5.86 ранее проходил cqtest 5x12 и Wine cqtest/airtest.",
+            "  Новая карта 5.87 в этой Linux-песочнице без Windows/Wine не запускалась:",
             "  проверялись формат PE, состав поставки, модели, текстуры и CRC архива.",
             "",
         ] + ["OK  " + c for c in checks]
         extra = {
             "ShopSim/ПРОЧТИ_МЕНЯ.txt": quick,
             "ShopSim/docs/chongqing_plan.png": pb,
+            "ShopSim/docs/chongqing_west.png": open(os.path.join(ROOT, "docs", "chongqing_west.png"), "rb").read(),
+            "ShopSim/docs/chongqing_south.png": open(os.path.join(ROOT, "docs", "chongqing_south.png"), "rb").read(),
             "ShopSim/docs/cq/street20/QA_REPORT.md": qb,
         }
         tmp = out + ".tmp"

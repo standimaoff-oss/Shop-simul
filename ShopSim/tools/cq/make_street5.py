@@ -37,7 +37,7 @@
 import json, math, os, struct, sys
 import numpy as np
 import shapely
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box as sbox
 from shapely.geometry.polygon import orient as sh_orient
 from shapely.ops import unary_union, substring
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, ".."))
@@ -49,11 +49,28 @@ OSM, ASSETS, HERO_DIR = sys.argv[1], sys.argv[2], sys.argv[3]
 MODELS = os.path.join(ASSETS, "models")
 LAT0, LON0 = 29.56010, 106.57336
 def xy(lat, lon): return ((lon - LON0) * math.cos(math.radians(LAT0)) * 111320.0, -(lat - LAT0) * 110540.0)
-PLAY = (-2800.0, -1400.0, 1750.0, 1130.0)     # шаг 5.86: западная площадка игрока (в 5.85 было -2450)
-CLIP = (-2890.0, -1450.0, 1800.0, 1180.0)      # дороги строятся в этой рамке (шаг 5.86)
+PLAY_BASE = (-2800.0, -1400.0, 1750.0, 1130.0)  # шаг 5.86: прежняя игровая рамка
+# Шаг 5.87: достраиваем весь полуостров 渝中, включая западную оконечность и южную кромку.
+# Прямоугольник PLAY - границы камеры и движения; фактическая детализация ограничена
+# прежней рамкой или сушей главного острова (ACTIVE_POLY), поэтому дальние берега
+# за реками остаются только видом.
+PLAY = (-3000.0, -1400.0, 1750.0, 1400.0)
+CLIP_BASE = (-2890.0, -1450.0, 1800.0, 1180.0)
+CLIP = (-3000.0, -1450.0, 1800.0, 1400.0)
+ACTIVE_POLY = None
+_ACTIVE_BUFS = {}
 WY = -14.0                                    # уровень воды: набережные Чунцина высокие (оценка; в жизни 30-60 м)
-def ina(p, m=15.0): return PLAY[0] - m <= p[0] <= PLAY[2] + m and PLAY[1] - m <= p[1] <= PLAY[3] + m
-def inclip(p): return CLIP[0] <= p[0] <= CLIP[2] and CLIP[1] <= p[1] <= CLIP[3]
+def ina(p, m=15.0):
+    if PLAY_BASE[0] - m <= p[0] <= PLAY_BASE[2] + m and PLAY_BASE[1] - m <= p[1] <= PLAY_BASE[3] + m: return True
+    if ACTIVE_POLY is None: return False
+    k = round(float(m), 2)
+    if k not in _ACTIVE_BUFS: _ACTIVE_BUFS[k] = ACTIVE_POLY if k == 0 else ACTIVE_POLY.buffer(k, quad_segs=2)
+    return _ACTIVE_BUFS[k].contains(Point(p))
+def inclip(p):
+    if CLIP_BASE[0] <= p[0] <= CLIP_BASE[2] and CLIP_BASE[1] <= p[1] <= CLIP_BASE[3]: return True
+    if ACTIVE_POLY is None: return False
+    if "clip" not in _ACTIVE_BUFS: _ACTIVE_BUFS["clip"] = ACTIVE_POLY.buffer(20.0, quad_segs=2)
+    return _ACTIVE_BUFS["clip"].contains(Point(p))
 PED_OLD = (59146715, 59146729, 59146772, 59146776, 176482881, 589450449, 804790937, 804790938, 1358370847, 1484644598)      # пешеходные улицы с мостовой шагов 5.67-5.70
 RY, SWY, PAVE_Y = 0.06, 0.20, 0.08            # высота асфальта, тротуара и прежней пешеходной мостовой
 UP = np.array([0.0, 1.0, 0.0])
@@ -146,13 +163,16 @@ for ln in lines:
     elif k[0] == "T": props.append((float(k[2]), float(k[3])))
     elif k[0] == "W": old_paths.append(tuple(map(float, k[1:7])))
 # ---------------------------------------------------------------- шаг 5.73: типовые здания новых районов (и пропущенные раньше в старом)
-import re, cq_blocks, cq_common, cq_temple
+import re, cq_blocks, cq_common, cq_temple, cq_infill
 TEMPLE = 1309512032
 d = json.load(open(OSM)); nodes = {e["id"]: xy(e["lat"], e["lon"]) for e in d["elements"] if e["type"] == "node"}
 base_ids = {int(m) for m in re.findall(r"^M cq_b(\d+)", "\n".join(BASE), re.M)}
 skip_ids = set(NEWH) | {v["id"] for v in HFP.values()} | {v["pod_way"] for v in HFP.values() if "pod_way" in v} | base_ids | {589752618}
 skip_ids |= {q["way"] for v in HFP.values() for q in v.get("parts", [])}             # шаг 5.74: башни на общем подиуме - часть модели
 WATER = Polygon(d["water"]["ext"], d["water"]["holes"]).buffer(0)                   # берега рек из OSM (tools/cq/make_osm5.py)
+# Главный остров - суша, на которой стоит памятник. Только она достраивается
+# за прежней рамкой; северный и южный берега остаются дальним силуэтом.
+ACTIVE_POLY = cq_infill._main_land(WATER)
 for f in os.listdir(MODELS):
     if f.startswith("cq_b") and int(f[4:-4]) not in base_ids: os.remove(os.path.join(MODELS, f))
 OLD_W = list(walls); OLD = unary_union(walls)
@@ -216,6 +236,22 @@ for ar, wid, pg, tg in sorted(cand, key=lambda t: -t[0]):
     if "name" in tg: lines.append(f"N {c[0]:.1f} {c[1]:.1f} {tg['name']}")
     new_b.append((wid, pg, cfg["h"]))
     new_stats.append((wid, tg.get("name", ""), cfg["kind"], round(cfg["h"], 1), "оценка" if cfg.get("est") else "OSM", round(c[0]), round(c[1]), tris))
+
+# ---------------------------------------------------------------- шаг 5.87: оставшаяся суша острова
+# В OSM на западной оконечности и южной кромке есть дороги, но почти нет контуров
+# зданий. Не оставляем там пустое место или размытие: строим кварталы по тем же
+# правилам, что и город, а детали (дворы, деревья, лавочки, номера) добавит общий
+# сценарий ниже. Граница участка - прежняя рамка PLAY_BASE плюс полоса x < -2450.
+_old_play_box = sbox(*PLAY_BASE)
+_target = unary_union([
+    ACTIVE_POLY.intersection(sbox(*PLAY)).difference(_old_play_box),
+    ACTIVE_POLY.intersection(sbox(-3000.0, -1400.0, -2450.0, 1400.0)),
+]).buffer(0)
+_road_ob, _road_axes = cq_infill.osm_obstacles(d, nodes, _target)
+_placed = cq_infill.plan(_target, unary_union(walls), _road_ob, _road_axes)
+_infill_n, _infill_tris = cq_infill.build(MODELS, MATS, _placed, lines, walls, new_b, new_stats)
+new_tris += _infill_tris
+print("INFILL", _infill_n, "buildings", _infill_tris, "tris", flush=True)
 BUILD = unary_union(walls)
 
 # ---------------------------------------------------------------- здания-модели: glb из Blender -> .ssm, атлас и маска ночных окон
@@ -314,7 +350,10 @@ from PIL import Image as _Im
 cq_dress_tex.make(os.path.join(MODELS, "cq_dress.png"))
 _Im.open(os.path.join(ASSETS, "textures", "grass.jpg")).convert("RGB").resize((256, 256), _Im.LANCZOS).save(os.path.join(MODELS, "cq_grass.jpg"), quality=82, optimize=True, progressive=True)
 dstat = dict(lanes=0, lanes_m=0, lanes_m2=0, yards=0, yards_m2=0, lawns_m2=0, yard_trees=0, bushes=0, benches=0, bins=0, fences_m=0, lots=0, bays=0, cars=0, plates=0, xings=0, xings_signal=0, xings_junction=0, road_signs=0, lane_paths=0)
-PLAYBOX = sbox(*PLAY); LAND0 = PLAYBOX.difference(WATER.buffer(4.0)).buffer(0)
+PLAYBOX = sbox(*PLAY)
+# Прежняя игровая область сохраняет все прежние детали; новая суша - только
+# главный остров, а не дальние берега внутри прямоугольника PLAY.
+LAND0 = unary_union([sbox(*PLAY_BASE).difference(WATER.buffer(4.0)), ACTIVE_POLY.intersection(PLAYBOX)]).buffer(0)
 LHP = shapely.affinity.translate(LH["plot"], LH["c"][0], LH["c"][1]) if LH is not None else Polygon()
 LANE_W = {"footway": 3.0, "path": 2.4, "steps": 3.0, "pedestrian": 6.0}
 lane_g = []; lane_axes = []; BRIDGES = []
@@ -661,7 +700,9 @@ def _lot_pieces(z0_, z1_, x0_=None, x1_=None):
     return sorted([q for q in polys(c_) if q.area >= 260.0], key=lambda q: -q.area)
 LOT_PASS = [(_lot_pieces(PLAY[1] + 8, min(PLAY[3], OLD_S) - 8), 7)] + ([(_lot_pieces(OLD_S - 8, PLAY[3] - 8), 4)] if PLAY[3] > OLD_S else []) \
            + ([(_lot_pieces(PLAY[1] + 8, PLAY[3] - 8, PLAY[0] + 8, OLD_W + 8), 5)] if PLAY[0] < OLD_W else []) \
-           + ([(_lot_pieces(PLAY[1] + 8, PLAY[3] - 8, PLAY[0] + 8, NEW_W + 8), 5)] if PLAY[0] < NEW_W else [])
+           + ([(_lot_pieces(PLAY[1] + 8, PLAY[3] - 8, PLAY[0] + 8, NEW_W + 8), 5)] if PLAY[0] < NEW_W else []) \
+           + ([(_lot_pieces(PLAY[1] + 8, PLAY[3] - 8, PLAY[0] + 8, -2442.0), 5)] if PLAY[0] < -2450.0 else []) \
+           + ([(_lot_pieces(PLAY[1] + 8, PLAY[3] - 8, PLAY[0] + 8, -2792.0), 4)] if PLAY[0] < -2800.0 else [])
 BAY_W, BAY_L, AISLE = 2.6, 5.3, 6.5; MODULE = 2 * BAY_L + AISLE
 def lot_rect(c, e1, e2, W, D): return Polygon([tuple(c + e1 * a * W / 2 + e2 * b * D / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 for pc, lot_cap, lot_base in [(pc_, cap_, k_) for k_, (pl_, cap_) in enumerate(LOT_PASS) for pc_ in pl_]:
@@ -998,7 +1039,10 @@ for q in ([bl] if bl.geom_type == "LineString" else [x for x in getattr(bl, "geo
 fm = Mesh(); far_n = 0; far_est = 0
 for fb in d.get("far", []):
     pg = Polygon(fb["p"]).buffer(0)
-    if pg.geom_type != "Polygon" or WATER.intersection(pg).area > 0.3 * pg.area or sbox(PLAY[0], -1094.0, 1226.0, PLAY[3]).contains(pg.centroid) or C_COR.intersects(pg): continue
+    if pg.geom_type != "Polygon" or WATER.intersection(pg).area > 0.3 * pg.area: continue
+    # В прежней рамке и на главном острове стоят настоящие здания; дальние
+    # силуэты на том берегу сохраняются (при расширении PLAY их не удаляем).
+    if sbox(PLAY_BASE[0], -1094.0, 1226.0, PLAY_BASE[3]).contains(pg.centroid) or ACTIVE_POLY.contains(pg.centroid) or C_COR.intersects(pg): continue
     h = fb["h"]
     if not h or h < 6.0: h = 18.0 + (fb["id"] % 7) * 14.0 + min(60.0, pg.area / 60.0); far_est += 1
     pp = list(sh_orient(pg, 1.0).exterior.coords)[:-1]; mat = ["glass_a", "glass_b", "glass_c", "glass_d", "clad"][fb["id"] % 5]; s_ = 0.0
