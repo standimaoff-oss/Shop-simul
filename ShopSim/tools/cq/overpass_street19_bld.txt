@@ -1,0 +1,4 @@
+[out:json][timeout:120];
+(way["building"](29.5420,106.5420,29.5760,106.5580);
+ relation["building"](29.5420,106.5420,29.5760,106.5580););
+out body; >; out skel qt;

@@ -1,0 +1,1 @@
+[out:json][timeout:60];(way["aerialway"](29.5400,106.5700,29.5700,106.6050);node["aerialway"](29.5400,106.5700,29.5700,106.6050);way["building"]["name"](29.5630,106.5600,29.5760,106.5900););out body;>;out skel qt;
