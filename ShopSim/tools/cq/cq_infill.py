@@ -12,6 +12,10 @@ make_street5.py расставляет деревья, лавочки, огра�
 Модуль не использует случайные картинки или чужие модели: только карта OSM и
 штатные материалы ShopSim. Отдельно его можно запустить для проверки плана
 застройки; в сборке его вызывает make_street5.py.
+
+Шаг 5.89: функция remaining() находит большие пустоши уже внутри освоенной
+части острова (после удаления запада) и достраивает их, не трогая маленькие
+дворы, набережные и главные площади.
 """
 import math
 import os
@@ -192,13 +196,13 @@ def plan(target, existing, road_obstacles, roads, seed=587, density=1.0):
     return placed
 
 
-def build(models_dir, mats, placed, lines, walls, new_b, new_stats, seed=587):
+def build(models_dir, mats, placed, lines, walls, new_b, new_stats, seed=587, id0=-9100001, src="запад"):
     """Строит модели и дописывает строки карты. Возвращает (число домов, треугольники)."""
     from cq_temple import MATS as TEMPLE_MATS
     rng = random.Random(seed + 1)
     all_tris = 0
     for idx, (road_cls, pg, c, t, n, face, depth) in enumerate(placed):
-        wid = -9100001 - idx
+        wid = id0 - idx
         area = pg.area
         if road_cls <= 2:
             h = rng.uniform(26.0, 71.0)
@@ -231,10 +235,76 @@ def build(models_dir, mats, placed, lines, walls, new_b, new_stats, seed=587):
         walls.append(Polygon(poly).buffer(0))
         new_b.append((wid, pg, cfg["h"]))
         new_stats.append((wid, name or "", cfg["kind"], round(cfg["h"], 1),
-                          "процедурно: запад, двор" if is_yard else "процедурно: запад, по улице",
+                          "процедурно: %s, %s" % (src, "двор" if is_yard else "по улице"),
                           round(cc[0]), round(cc[1]), tris))
     return len(placed), all_tris
 
+
+
+# Места, которые должны остаться открытыми: главная площадь, набережные у
+# достопримечательностей, монастырский двор. Это не «недостроенные» пустыри.
+KEEP_OPEN = (
+    (0.0, 0.0, 55.0, "площадь Цзефанбэй"),
+    (1047.0, -1046.0, 120.0, "площадь Чаотяньмэнь"),
+    (192.0, -548.0, 90.0, "Хунъядун и набережная"),
+    (440.0, -267.0, 75.0, "монастырь Лоханьсы"),
+    (980.0, -846.0, 45.0, "подиум Raffles City"),
+)
+
+
+def remaining(d, nodes, play, walls, road_obstacles, path_obstacles, circles,
+              barrier_line, keep=KEEP_OPEN, min_area=1000.0, clearance=12.0,
+              expand=20.0, seed=588):
+    """План достройки действительно пустых мест внутри уже освоенной суши.
+
+    После шага 5.87 остались не западные новые районы, а отдельные большие
+    пустоши между существующими кварталами. Находим сушу, удалённую больше
+    чем на clearance метров от домов, дорог, дорожек и преград, и застраиваем
+    только такие участки площадью от min_area. Маленькие дворы, тротуары,
+    площади и набережные не трогаем. Участки обрабатываются по одному, чтобы
+    длинный квартал не задавал сетку соседнему.
+
+    Возвращает (размещения, сведения). Каждое размещение - кортеж cq_infill.plan.
+    """
+    keep_u = unary_union([Point(x, z).buffer(r, quad_segs=3) for x, z, r, _ in keep]) if keep else Polygon()
+    solid = unary_union([g for g in list(walls) + list(road_obstacles) + list(path_obstacles) + list(circles)
+                         if g is not None and not g.is_empty])
+    empty = play.difference(solid.buffer(clearance, quad_segs=2))
+    holes = [g for g in getattr(empty, "geoms", [empty])
+             if g.geom_type == "Polygon" and g.area >= min_area]
+    holes.sort(key=lambda g: (-g.area, tuple(round(v, 1) for v in g.bounds)))
+    barrier_ob = barrier_line.buffer(3.0, quad_segs=2) if barrier_line is not None else Polygon()
+    all_walls = list(walls)
+    placed = []
+    used = []
+    skipped = []
+    for i, hole in enumerate(holes):
+        if not keep_u.is_empty and keep_u.covers(hole):
+            skipped.append(dict(area=round(hole.area), bounds=tuple(round(v, 1) for v in hole.bounds),
+                                why="оставлено открытым: площадь/набережная"))
+            continue
+        target = hole.buffer(expand, quad_segs=2).intersection(play).difference(keep_u).buffer(0)
+        if target.is_empty:
+            skipped.append(dict(area=round(hole.area), bounds=tuple(round(v, 1) for v in hole.bounds),
+                                why="оставлено открытым: охраняемая территория"))
+            continue
+        road_ob, road_axes = osm_obstacles(d, nodes, target)
+        road_ob = list(road_ob) + list(road_obstacles) + [barrier_ob]
+        path_ob = list(path_obstacles)
+        # existing_walls - только дома; road/path obstacles сюда не входят,
+        # иначе план принял бы дороги за здания и отступил от них лишний раз.
+        pp = plan(target, unary_union(all_walls), road_ob + path_ob, road_axes,
+                  seed=seed + i)
+        if pp:
+            used.append(dict(area=round(hole.area), bounds=tuple(round(v, 1) for v in hole.bounds), buildings=len(pp)))
+            placed.extend(pp)
+            all_walls.extend(p[1] for p in pp)
+        else:
+            skipped.append(dict(area=round(hole.area), bounds=tuple(round(v, 1) for v in hole.bounds),
+                                why="не хватило места для дома без наложения"))
+    return placed, dict(holes=len(holes), holes_m2=round(sum(g.area for g in holes)),
+                        built_holes=len(used), built_holes_m2=sum(u["area"] for u in used),
+                        plots=len(placed), details=used, skipped=skipped)
 
 def _demo():
     """Проверка плана без сборки: python3 cq_infill.py <osm9.json>"""

@@ -147,7 +147,8 @@ def main():
 Сохранение: save\shopsim_save.txt рядом с игрой. Новая игра: ShopSim.exe --newgame.
 
 Чунцин: F3 -> «Перемещение» -> «Чунцин (стройка)».
-План оставшейся части острова: docs\chongqing_plan.png.
+План достроенного острова: docs\chongqing_plan.png.
+Пустоши между кварталами: docs\chongqing_infill.png.
 Западнее x = -560 м удалено; барьер в 70 м от края: docs\chongqing_barrier.png.
 
 Это ПК-версия. Телефонная сборка в этот архив не входит.
@@ -161,10 +162,11 @@ def main():
             "ShopSim.exe SHA-256: " + sha(exe),
             "план SHA-256: " + sha(pb),
             "",
-            "Карта: шаг 5.88, западнее x = -560 м удалено; барьер x = -490 м:",
+            "Карта: шаг 5.89, пустоши острова достроены; западнее x = -560 м удалено;",
+            "  барьер x = -490 м:",
             "  docs/cq/street20/QA_REPORT.md",
             "  Базовый EXE 0.5.86 ранее проходил cqtest 5x12 и Wine cqtest/airtest.",
-            "  Новая карта 5.88 в этой Linux-песочнице без Windows/Wine не запускалась:",
+            "  Новая карта 5.89 в этой Linux-песочнице без Windows/Wine не запускалась:",
             "  проверялись формат PE, состав поставки, модели, текстуры и CRC архива.",
             "  Карта и модели: " + (asset_dir if asset_dir else "эталонный архив"),
             "",
@@ -230,8 +232,14 @@ def main():
                            final_ac["model_texture_refs"]))
             final_map = z.read("ShopSim/assets/chongqing.txt").decode("utf-8")
             assert "PLAY -560 -1400 1750 1400" in final_map, "в архив попала не та карта"
-            assert "5.88" in qb.decode("utf-8") and "646" in qb.decode("utf-8"), "в архив попал не тот отчёт"
-            checks.append("карта 5.88: PLAY -560 -1400 1750 1400, запад удалён, барьер x = -490")
+            assert "cq_b-9200001" in final_map and "cq_b-9200182" in final_map, "в архиве нет достроенных домов"
+            for ln in final_map.splitlines():
+                p = ln.split()
+                if p and p[0] == "M" and p[1].startswith("cq_b-"):
+                    assert float(p[2]) >= -490.0, "новый дом западнее барьера: " + ln
+            qtxt = qb.decode("utf-8")
+            assert "5.89" in qtxt and "182" in qtxt and "646" in qtxt, "в архив попал не тот отчёт"
+            checks.append("карта 5.89: PLAY -560 -1400 1750 1400, 182 новых дома, барьер x = -490")
             checks.append("ZIP: CRC всех %d файлов, повторов имён нет" % len(nn))
             checks.append("состав: assets/ + ShopSim.exe + лицензии + план + галерея + быстрый старт")
         report += ["OK  " + c for c in checks[2:]]

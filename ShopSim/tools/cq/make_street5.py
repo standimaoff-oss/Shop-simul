@@ -280,6 +280,26 @@ _placed = cq_infill.plan(_target, unary_union(walls), _road_ob, _road_axes)
 _infill_n, _infill_tris = cq_infill.build(MODELS, MATS, _placed, lines, walls, new_b, new_stats)
 new_tris += _infill_tris
 print("INFILL", _infill_n, "buildings", _infill_tris, "tris", flush=True)
+# ---------------------------------------------------------------- шаг 5.89: недостроенные места внутри оставшегося острова
+# После удаления запада прежняя достройка шага 5.87 здесь не работает: пустоши
+# остались между уже существующими кварталами. Ищем только большие участки
+# суши вдали от домов, дорог и дорожек и застраиваем их тем же генератором.
+# Площадь Цзефанбэй, Хунъядун, монастырь, Чаотяньмэнь и подиум Raffles остаются
+# открытыми. Маленькие дворы и набережные не застраиваются.
+_road_ob_all, _ = cq_infill.osm_obstacles(d, nodes, ACTIVE_POLY)
+_path_ob_all = [LineString([(a, b), (c, e)]).buffer(2.0, quad_segs=1) for a, b, c, e, _, _ in old_paths]
+for _ln in lines:
+    _q = _ln.split()
+    if len(_q) == 5 and _q[0] == "L":
+        _path_ob_all.append(LineString([(float(_q[1]), float(_q[2])), (float(_q[3]), float(_q[4]))]).buffer(0.8, quad_segs=1))
+_circ_ob_all = [Point(x, z).buffer(r + 1.0, quad_segs=2) for x, z, r in circles]
+_circ_ob_all += [Point(x, z).buffer(1.5, quad_segs=1) for x, z in props]
+_finish_play = ACTIVE_POLY.intersection(sbox(BARRIER_X, PLAY[1], PLAY[2], PLAY[3])).buffer(0)       # в полосе 70 м до края не строим
+_rem_placed, _rem_info = cq_infill.remaining(d, nodes, _finish_play, walls, _road_ob_all, _path_ob_all, _circ_ob_all, BARRIER_LINE)
+_rem_n, _rem_tris = cq_infill.build(MODELS, MATS, _rem_placed, lines, walls, new_b, new_stats, seed=589, id0=-9200001, src="достройка острова")
+new_tris += _rem_tris
+_rem_info.update(buildings=_rem_n, tris=_rem_tris)
+print("FINISH", json.dumps(_rem_info, ensure_ascii=False), flush=True)
 BUILD = unary_union(walls)
 
 # ---------------------------------------------------------------- здания-модели: glb из Blender -> .ssm, атлас и маска ночных окон
@@ -1582,6 +1602,7 @@ info = dict(heroes=hero_tris, road_tris=t_road, decor_tris=t_dec, ground_tris_re
 info.update(play=PLAY, new_buildings=len(new_stats), new_buildings_tris=new_tris, river_m2=round(river_m2), land_tris=lm.tris(), slope_tris=slope_tris, bank_parapet_m=round(bank_m), water_y=WY,
             bridges={k: {kk: vv for kk, vv in v.items() if kk not in ("rails", "walk")} for k, v in bridge_info.items()}, bridge_tris=bm_.tris(), far_buildings=far_n, vbridges=vbridge_info, far_height_est=far_est, far_tris=fm.tris(), cable=cable_info)
 info["dress"] = dstat
+info["finish"] = _rem_info
 info["traffic"] = dict(roads=len(EDGES), roads_m=round(sum(e["len"] for e in EDGES)), nodes=len(node_ix), signal_ends=sum(1 for e in EDGES for c in e["ctl"] if c >= 0), crossings=sum(len(e["xs"]) for e in EDGES), controllers=len(SIGC), junction_ctl=sum(1 for c in SIGC if c[1] == 0), heads_v=len(SIG_V), heads_p=len(SIG_P))
 info["dress_where"] = dict(lots=[(round(float(q[0][0]), 1), round(float(q[0][1]), 1), q[3], q[4], round(float(q[5].x), 1), round(float(q[5].y), 1)) for q in LOTS],
                            yards=[(round(q.centroid.x, 1), round(q.centroid.y, 1), round(q.area)) for q in YARDS], plates=PLATE_AT[:400],

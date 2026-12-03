@@ -93,8 +93,9 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "docs", "chongqing_plan.png")
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
-    roads, paths, walls, labels, barriers = [], [], [], [], []
+    roads, paths, walls, new_walls, labels, barriers = [], [], [], [], [], []
     play = None
+    last_new = False
     for ln in read_map(assets).splitlines():
         p = ln.split()
         if not p:
@@ -111,10 +112,15 @@ def main():
             elif k in ("W", "WX"):
                 x0, z0, x1, z1 = map(float, p[1:5])
                 paths.append((k, [(x0, z0), (x1, z1)]))
+            elif k == "M":
+                last_new = len(p) > 1 and p[1].startswith("cq_b-")
             elif k == "P":
                 n = int(p[1])
                 vals = list(map(float, p[2:2 + 2 * n]))
-                walls.append(list(zip(vals[0::2], vals[1::2])))
+                poly = list(zip(vals[0::2], vals[1::2]))
+                walls.append(poly)
+                if last_new:
+                    new_walls.append(poly)
             elif k == "N":
                 labels.append((float(p[1]), float(p[2]), " ".join(p[3:])))
             elif k == "L":
@@ -191,6 +197,16 @@ def main():
                  linewidth=0.25 if a > 45 else 0.18,
                  alpha=0.95, zorder=7)
 
+    # шаг 5.89: дома, которыми достроены большие пустоши, выделены охрой
+    for poly in new_walls:
+        if len(poly) < 3:
+            continue
+        pg = Polygon(poly).buffer(0)
+        if pg.is_empty:
+            continue
+        add_poly(ax, pg, facecolor="#c47b3a", edgecolor="#7a3f16", linewidth=0.35,
+                 alpha=0.98, zorder=8)
+
     # подписанные здания-модели — золотая точка
     for x, z, name in labels:
         if name.startswith("⑤") or name.startswith("⑥") or name.startswith("⑦"):
@@ -218,7 +234,8 @@ def main():
                 bbox=dict(boxstyle="round,pad=0.35", facecolor="#ffffff", edgecolor=color,
                           alpha=0.88, linewidth=0.9))
 
-    zone_text(50, -780, "ЦЕНТР + ВОСТОК", "улицы 1–5, набережные, мыс Чаотяньмэнь\nготово: шаги 5.67–5.78")
+    zone_text(50, -780, "ЦЕНТР + ВОСТОК", "улицы 1–5, набережные, мыс Чаотяньмэнь\nготово: шаги 5.67–5.89")
+    zone_text(830, -40, "ДОСТРОЕНО", "пустоши между кварталами\nшаг 5.89 · охра — новые дома")
     zone_text(-120, 730, "ЮГ ДО ЯНЦЗЫ", "готово: шаг 5.83")
     zone_text(-380, -700, "БАРЬЕР", "70 м от западного края карты", color="#8f1d17")
     ax.text(500, -1610, "ТОЛЬКО ВИД · СЕВЕРНЫЙ БЕРЕГ", ha="center", va="center",
@@ -257,7 +274,7 @@ def main():
     ax.plot([x0, x0], [z0 - 35, z0 + 35], color="#25323a", linewidth=1.2, zorder=15)
     ax.plot([x0 + 1000, x0 + 1000], [z0 - 35, z0 + 35], color="#25323a", linewidth=1.2, zorder=15)
     ax.text(x0 + 500, z0 - 85, "1 км", ha="center", fontsize=9, color="#25323a", zorder=15)
-    ax.set_title("ЧУНЦИН · ПЛАН СВЕРХУ · ШАГ 5.88\nзападнее x = −560 м удалено · барьер в 70 м от края · без размытия",
+    ax.set_title("ЧУНЦИН · ПЛАН СВЕРХУ · ШАГ 5.89\nпустоши острова достроены · западнее x = −560 м удалено · барьер в 70 м",
                  fontsize=17, fontweight="bold", color="#20252a", pad=14)
 
     # ---------------------------------------------------------------- боковая панель
@@ -265,6 +282,7 @@ def main():
               va="top")
     entries = [
         ("#59b86a", "Готово, полный город", "%s км² · весь полуостров" % fmt_area(done)),
+        ("#c47b3a", "Достроено, шаг 5.89", "%d домов в больших пустошах" % len(new_walls)),
         ("#8c9399", "Только вид / недоступно", "%s км² · дальние берега" % fmt_area(other_land)),
         ("#c25c4a", "Мост, можно пройти", "Цяньсымэнь, Дуншуймэнь"),
         ("#a8d2de", "Вода", "Янцзы и Цзялин"),
@@ -285,11 +303,14 @@ def main():
     y -= 0.012
     side.text(0.0, y, "ЧТО УЖЕ ЕСТЬ", fontsize=11.5, fontweight="bold", color="#20252a", va="top")
     y -= 0.035
-    typ_n = sum(1 for ln in read_map(assets).splitlines() if ln.startswith("M cq_b"))
+    map_lines = read_map(assets).splitlines()
+    typ_n = sum(1 for ln in map_lines if ln.startswith("M cq_b"))
+    hero_n = sum(1 for ln in map_lines if ln.startswith("M cq_h_"))
     road_km = sum(LineString(pts).length for _, _, pts in roads) / 1000.0
     have = [
         "оставлена восточная часть полуострова Юйчжун;",
-        "%s зданий на карте, 44 здания-модели;" % f"{typ_n:,}".replace(",", " "),
+        "достроено %d домов в пустошах между кварталами;" % len(new_walls),
+        "%s зданий на карте, %d здания-модели;" % (f"{typ_n:,}".replace(",", " "), hero_n),
         "улицы %.0f км, перекрёстки и переходы;" % road_km,
         "машины, светофоры, прохожие и дворы;",
         "барьер в 70 м от западного края;",
@@ -318,12 +339,41 @@ def main():
               "Зелёная рамка — граница PLAY. Западнее x = −560 м\n"
               "карта удалена по отметке на присланном плане. Барьер\n"
               "стоит на x = −490 м, в 70 м от края; между ним и краем —\n"
-              "пустая полоса. Размытия на плане нет. Дальние берега\n"
+              "пустая полоса. Пустоши внутри острова достроены (шаг 5.89).\n"
+              "Дальние берега\n"
               "за реками внутри рамки — только вид.",
               fontsize=7.8, color="#555", va="bottom", transform=side.transAxes)
 
+    fig.canvas.draw()
+    ax_bbox = ax.get_window_extent(fig.canvas.get_renderer())
+    fig_w, fig_h = fig.bbox.width, fig.bbox.height
     fig.savefig(out, dpi=170, facecolor=fig.get_facecolor())
     plt.close(fig)
+    # Фрагменты для галереи: барьер, южная кромка и новые кварталы. Режем
+    # готовый план по координатам осей, поэтому на них видны те же дома/дороги.
+    try:
+        from PIL import Image
+        im = Image.open(out).convert("RGB")
+        W, H = im.size
+        # set_aspect("equal") меняет фактический прямоугольник осей внутри
+        # заданного add_axes, поэтому берём его из matplotlib, а не из долей.
+        scale = W / fig_w
+        left, aw, ah = ax_bbox.x0 * scale, ax_bbox.width * scale, ax_bbox.height * scale
+        top = (fig_h - ax_bbox.y1) * scale
+        xmin, xmax = FRAME[0] - 70.0, FRAME[2] + 70.0
+        ztop, zbottom = FRAME[1] - 70.0, FRAME[3] + 70.0
+        def crop(name, xa, xb, za, zb):
+            x0 = int(max(0, left + (xa - xmin) / (xmax - xmin) * aw))
+            x1 = int(min(W, left + (xb - xmin) / (xmax - xmin) * aw))
+            y0 = int(max(0, top + (za - ztop) / (zbottom - ztop) * ah))
+            y1 = int(min(H, top + (zb - ztop) / (zbottom - ztop) * ah))
+            if x1 > x0 and y1 > y0:
+                im.crop((x0, y0, x1, y1)).save(os.path.join(os.path.dirname(out), name), optimize=True)
+        crop("chongqing_barrier.png", -650.0, -250.0, -1300.0, 1300.0)
+        crop("chongqing_south.png", -560.0, 1250.0, 880.0, 1400.0)
+        crop("chongqing_infill.png", -500.0, 1210.0, -450.0, 520.0)
+    except Exception as ex:
+        print("фрагменты не созданы:", ex)
     print("план:", out)
     print("площади, км²: готово %.3f, не построено %.3f, только вид %.3f" %
           (area_km2(done), area_km2(not_built), area_km2(other_land)))
