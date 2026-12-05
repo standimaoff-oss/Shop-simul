@@ -1,0 +1,34 @@
+{
+  "asset": "T-85 4x4 Utility Tractor",
+  "format": "glTF 2.0 binary (.glb), Wavefront OBJ + MTL",
+  "units": "meters",
+  "axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "left_right": "+X/-X"
+  },
+  "dimensions_m": {
+    "length": 4.264,
+    "width": 2.538,
+    "height": 2.95
+  },
+  "bounds_min": [
+    -1.269,
+    0.0012,
+    -2.08
+  ],
+  "bounds_max": [
+    1.269,
+    2.9512,
+    2.184
+  ],
+  "triangle_count": 54844,
+  "mesh_count": 140,
+  "separate_pivot_nodes": [
+    "Wheel_RL",
+    "Wheel_RR",
+    "Wheel_FL",
+    "Wheel_FR"
+  ],
+  "integration": "Standalone deliverable only; not copied into ShopSim/assets and not referenced by game code."
+}
